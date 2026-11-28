@@ -418,13 +418,6 @@ private void actualizarAvisoCapsLock() {
 
             if (usuarioActual != null) {
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Bienvenido/a " + usuarioActual.getNombre(),
-                        "Inicio de sesión exitoso",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-
                 FrmMenuPrincipal menu = new FrmMenuPrincipal(usuarioActual);
                 menu.setVisible(true);
 

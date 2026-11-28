@@ -374,6 +374,7 @@ for (javax.swing.JButton btn : botones) {
 }
 
 btnInicio.addActionListener(e -> mostrarInicio());
+itemCatalogoMantenimiento.addActionListener(e -> abrirCatalogoCuentas());
 
 
 btnMantenimientos.addActionListener(e ->
@@ -930,6 +931,17 @@ private void mostrarInicio() {
     mostrarEnContenido(pnlInicio);
     seleccionarBotonMenu(btnInicio);
     seleccionarBoton(btnInicio);
+}
+
+ private void abrirCatalogoCuentas() {
+
+            FrmCatalogoCuentasPanel panelCatalogo = new FrmCatalogoCuentasPanel();
+            panelCatalogo.setAccionSalir(this::mostrarInicio);
+
+            mostrarEnContenido(panelCatalogo);
+
+            seleccionarBotonMenu(btnMantenimientos);
+            seleccionarBoton(btnMantenimientos);
 }
 
 private void seleccionarBoton(javax.swing.JButton seleccionado) {
@@ -1599,6 +1611,8 @@ private void posicionarPanelUsuario() {
 
         FrmMantenimientoUsuariosPanel panelUsuarios = new FrmMantenimientoUsuariosPanel();
         panelUsuarios.setAccionSalir(this::mostrarInicio);
+        
+       
 
         mostrarEnContenido(panelUsuarios);
 
