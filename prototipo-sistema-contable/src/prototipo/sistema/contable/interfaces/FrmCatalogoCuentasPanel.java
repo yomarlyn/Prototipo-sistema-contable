@@ -12,6 +12,15 @@ import java.awt.image.BufferedImage;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.TableRowSorter;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Locale;
+import prototipo.sistema.contable.datos.ArchivoCatalogoCuentas;
+import prototipo.sistema.contable.modelo.CuentaContable;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
  * Mantenimiento de Catálogo de Cuentas - Sistema CONSULT.
@@ -208,6 +217,9 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     private TableRowSorter<DefaultTableModel> sorterCatalogo;
     private JScrollPane scrCatalogo;
 
+    // Clase encargada de manejar el archivo del catálogo.
+   private ArchivoCatalogoCuentas archivoCatalogo;
+    
     // ===================== Botones =====================
     private JButton btnCrear;
     private JButton btnModificar;
@@ -218,18 +230,25 @@ public class FrmCatalogoCuentasPanel extends JPanel {
 
     // ===================== Constructor =====================
     public FrmCatalogoCuentasPanel() {
-        super(new BorderLayout());
-        setBackground(COLOR_FONDO);
-        construirEncabezado();
-        construirContenido();
-        
-        
-    }// fin constructor
+    super(new BorderLayout());
+
+    setBackground(COLOR_FONDO);
+
+    // Crear el objeto que permitirá trabajar con el archivo TXT.
+    archivoCatalogo = new ArchivoCatalogoCuentas();
+
+    // Construir las partes visuales de la ventana.
+    construirEncabezado();
+    construirContenido();
+
+    // Cargar en la tabla las cuentas almacenadas en el archivo.
+    cargarTablaCatalogo();
+    
+    }//fin constructor
     
     public void setAccionSalir(Runnable accionSalir) {
         this.accionSalir = accionSalir;
     }
-
     //  ENCABEZADO
     private void construirEncabezado() {
         pnlEncabezado = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 15));
@@ -271,10 +290,26 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         // --- Zona inferior: botones ---
         construirBotones();
 
+       // Organizamos las secciones del mantenimiento.
         pnlContenido.add(pnlSuperior, BorderLayout.NORTH);
         pnlContenido.add(pnlCentro, BorderLayout.CENTER);
         pnlContenido.add(pnlBotones, BorderLayout.SOUTH);
-        add(pnlContenido, BorderLayout.CENTER);
+
+       // Creamos una barra de desplazamiento vertical.
+        JScrollPane scrollContenido = new JScrollPane(
+        pnlContenido,
+        JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+        JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+
+        // Configuramos la velocidad del desplazamiento.
+        scrollContenido.getVerticalScrollBar().setUnitIncrement(20);
+
+        // Quitamos el borde adicional del desplazamiento.
+        scrollContenido.setBorder(null);
+
+        // Agregamos el contenido desplazable a la ventana.
+        add(scrollContenido, BorderLayout.CENTER);
     }
 
     //  SECCIÓN: DATOS DE LA CUENTA
@@ -301,10 +336,13 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         txtNivelCuenta.setText("1");
         txtNivelCuenta.setColumns(5);
 
-        cmbCuentaPadre = new JComboBox<>(new String[]{
-                "Seleccione una cuenta...", "1 - Activo", "11 - Activo Corriente",
-                "2 - Pasivo", "4 - Ingresos"});
+         // Crear el selector de cuentas padre.
+        // Sus opciones se cargarán dinámicamente desde el archivo TXT.
+        cmbCuentaPadre = new JComboBox<>();
         estilizarCombo(cmbCuentaPadre);
+
+        // Cargar las cuentas que pueden utilizarse como padre.
+        actualizarComboCuentasPadre(0, 0);
 
         cmbGrupoCuenta = new JComboBox<>(new String[]{
                 "Activo", "Pasivo", "Capital", "Ingresos", "Costos", "Gastos"});
@@ -355,43 +393,163 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         pnlDatosCuenta.add(lblTituloDatos, BorderLayout.NORTH);
         pnlDatosCuenta.add(pnlCampos, BorderLayout.CENTER);
     }
+    
+    // =========================================================
+    // CARGAR LAS CUENTAS QUE PUEDEN SER CUENTAS PADRE
+    // =========================================================
+        private void actualizarComboCuentasPadre(
+        int cuentaExcluir, int padreSeleccionado) {
+
+    // Eliminar las opciones anteriores.
+    cmbCuentaPadre.removeAllItems();
+
+    // Primera opción: cuenta sin padre.
+    cmbCuentaPadre.addItem("0 - Sin cuenta padre");
+
+    try {
+
+        // Recuperar las cuentas guardadas en el archivo TXT.
+        for (CuentaContable cuenta : archivoCatalogo.cargarCuentas()) {
+
+            // Solo se permiten cuentas Generales y activas.
+            // También se excluye la propia cuenta para evitar
+            // que pueda seleccionarse a sí misma como padre.
+            if ("General".equalsIgnoreCase(cuenta.getTipoCuenta())
+                    && "ACTIVO".equalsIgnoreCase(cuenta.getEstado())
+                    && cuenta.getNumeroCuenta() != cuentaExcluir) {
+
+                String opcion = cuenta.getNumeroCuenta()
+                        + " - " + cuenta.getDescripcion();
+
+                cmbCuentaPadre.addItem(opcion);
+            }
+        }
+
+        // Seleccionar el padre correspondiente.
+        boolean encontrado = false;
+
+        for (int i = 0; i < cmbCuentaPadre.getItemCount(); i++) {
+
+            String opcion = cmbCuentaPadre.getItemAt(i);
+            int numero = Integer.parseInt(
+                    opcion.split("-")[0].trim());
+
+            if (numero == padreSeleccionado) {
+                cmbCuentaPadre.setSelectedIndex(i);
+                encontrado = true;
+                break;
+            }
+        }
+
+        // Si no se encuentra el padre, seleccionar Sin cuenta padre.
+        if (!encontrado) {
+            cmbCuentaPadre.setSelectedIndex(0);
+        }
+
+    } catch (IOException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "No se pudieron cargar las cuentas padre:\n"
+                + e.getMessage(),
+                "Error al cargar cuentas",
+                JOptionPane.ERROR_MESSAGE);
+    }
+}
 
     // =====================================================================
     //  SECCIÓN: TIPO DE CUENTA (GRUPO)
     // =====================================================================
     private void construirGrupoCuenta() {
-        pnlGrupoCuenta = new JPanel(new BorderLayout());
-        pnlGrupoCuenta.setBackground(COLOR_TARJETA);
-        pnlGrupoCuenta.setBorder(BorderFactory.createLineBorder(COLOR_BORDE));
-        pnlGrupoCuenta.setPreferredSize(new Dimension(210, 0));
 
-        lblTituloGrupo = crearTitulo("Tipo de Cuenta");
+    pnlGrupoCuenta = new JPanel(new BorderLayout());
+    pnlGrupoCuenta.setBackground(COLOR_TARJETA);
+    pnlGrupoCuenta.setBorder(BorderFactory.createLineBorder(COLOR_BORDE));
+    pnlGrupoCuenta.setPreferredSize(new Dimension(210, 0));
 
-        pnlRadios = new JPanel(new GridLayout(6, 1, 0, 4));
-        pnlRadios.setOpaque(false);
-        pnlRadios.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 10));
+    // Título del panel.
+    lblTituloGrupo = crearTitulo("Grupo contable");
 
-        rdoActivo   = crearRadio("Activo");
-        rdoPasivo   = crearRadio("Pasivo");
-        rdoCapital  = crearRadio("Capital");
-        rdoIngresos = crearRadio("Ingresos");
-        rdoCostos   = crearRadio("Costos");
-        rdoGastos   = crearRadio("Gastos");
+    pnlRadios = new JPanel(new GridLayout(6, 1, 0, 4));
+    pnlRadios.setOpaque(false);
+    pnlRadios.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 10));
 
-        grpGrupoCuenta = new ButtonGroup();
-        JRadioButton[] radios = {rdoActivo, rdoPasivo, rdoCapital, rdoIngresos, rdoCostos, rdoGastos};
-        for (JRadioButton r : radios) {
-            grpGrupoCuenta.add(r);
-            pnlRadios.add(r);
-            // Solo visual: resalta en morado la opción seleccionada
-            r.addItemListener(e -> r.setForeground(r.isSelected() ? COLOR_MORADO : COLOR_TEXTO));
-        }
-        rdoActivo.setSelected(true);
+    // Creamos las seis opciones de grupo contable.
+    rdoActivo   = crearRadio("Activo");
+    rdoPasivo   = crearRadio("Pasivo");
+    rdoCapital  = crearRadio("Capital");
+    rdoIngresos = crearRadio("Ingresos");
+    rdoCostos   = crearRadio("Costos");
+    rdoGastos   = crearRadio("Gastos");
 
-        pnlGrupoCuenta.add(lblTituloGrupo, BorderLayout.NORTH);
-        pnlGrupoCuenta.add(pnlRadios, BorderLayout.CENTER);
+    // Agrupamos los botones para permitir una sola selección.
+    grpGrupoCuenta = new ButtonGroup();
+
+    JRadioButton[] radios = {
+        rdoActivo, rdoPasivo, rdoCapital,
+        rdoIngresos, rdoCostos, rdoGastos
+    };
+
+    for (JRadioButton r : radios) {
+
+        grpGrupoCuenta.add(r);
+        pnlRadios.add(r);
+
+        // Resalta en morado la opción seleccionada.
+        r.addItemListener(e ->
+            r.setForeground(r.isSelected() ? COLOR_MORADO : COLOR_TEXTO)
+        );
+
+        // Sincroniza el botón con el desplegable.
+        r.addActionListener(e ->
+            cmbGrupoCuenta.setSelectedItem(r.getText())
+        );
     }
 
+    // Si cambia el desplegable, también cambia el botón seleccionado.
+    cmbGrupoCuenta.addActionListener(e -> {
+
+        String grupo = (String) cmbGrupoCuenta.getSelectedItem();
+
+        rdoActivo.setSelected("Activo".equals(grupo));
+        rdoPasivo.setSelected("Pasivo".equals(grupo));
+        rdoCapital.setSelected("Capital".equals(grupo));
+        rdoIngresos.setSelected("Ingresos".equals(grupo));
+        rdoCostos.setSelected("Costos".equals(grupo));
+        rdoGastos.setSelected("Gastos".equals(grupo));
+    });
+
+    // Selección inicial.
+    rdoActivo.setSelected(true);
+
+    pnlGrupoCuenta.add(lblTituloGrupo, BorderLayout.NORTH);
+    pnlGrupoCuenta.add(pnlRadios, BorderLayout.CENTER);
+}
+    
+      // =========================================================
+     // OBTENER EL NÚMERO DE LA CUENTA PADRE
+    // =========================================================
+
+    private int obtenerNumeroCuentaPadre() {
+
+    Object seleccion = cmbCuentaPadre.getSelectedItem();
+
+    if (seleccion == null) {
+        return -1;
+    }
+
+    String texto = seleccion.toString();
+
+    try {
+        // Extrae el número que aparece antes del guion.
+        String numero = texto.split("-")[0].trim();
+
+        return Integer.parseInt(numero);
+
+    } catch (NumberFormatException e) {
+
+        return -1;
+    }
+}
     // =====================================================================
     //  SECCIÓN: BÚSQUEDA
     // =====================================================================
@@ -418,7 +576,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     }
 
       // =====================================================================
-    //  SECCIÓN: TABLA DEL CATÁLOGO
+     //  SECCIÓN: TABLA DEL CATÁLOGO
     // =====================================================================
     private void construirTabla() {
         pnlTabla = new JPanel(new BorderLayout());
@@ -430,17 +588,9 @@ public class FrmCatalogoCuentasPanel extends JPanel {
                 "Débito Acumulado", "Crédito Acumulado", "Balance", "Estado"
         };
         // Las filas se generan a partir del catálogo inicial (CATALOGO_BASE)
-        Object[][] datos = new Object[CATALOGO_BASE.length][12];
-        for (int i = 0; i < CATALOGO_BASE.length; i++) {
-            Object[] c = CATALOGO_BASE[i];
-            int nro = (Integer) c[0];
-            int padre = (Integer) c[4];
-            String grupo = GRUPOS[Integer.parseInt(String.valueOf(nro).substring(0, 1)) - 1];
-            datos[i] = new Object[]{
-                    nro, c[1], c[2], c[3], padre == 0 ? "-" : (Object) padre, grupo,
-                    "28/11/2026", "08:00 AM", "0.00", "0.00", "0.00", "Habilitado"
-            };
-        }
+       // La tabla comienza vacía.
+      // Sus datos se cargarán posteriormente desde catalogo_cuentas.txt.
+       Object[][] datos = new Object[0][12];
 
         modeloCatalogo = new DefaultTableModel(datos, columnas) {
             @Override
@@ -523,6 +673,38 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         // Búsqueda en vivo: filtra mientras se escribe en txtBuscar
         sorterCatalogo = new TableRowSorter<>(modeloCatalogo);
         tblCatalogoCuentas.setRowSorter(sorterCatalogo);
+        
+        // Detecta cuando el usuario selecciona una fila de la tabla.
+       tblCatalogoCuentas.getSelectionModel().addListSelectionListener(e -> {
+
+    if (e.getValueIsAdjusting()) {
+        return;
+    }
+
+    int filaSeleccionada = tblCatalogoCuentas.getSelectedRow();
+
+    if (filaSeleccionada >= 0) {
+
+        try {
+            int filaModelo = tblCatalogoCuentas.convertRowIndexToModel(filaSeleccionada);
+
+            int numeroCuenta = Integer.parseInt(
+                    modeloCatalogo.getValueAt(filaModelo, 0).toString());
+
+            CuentaContable cuenta = archivoCatalogo.buscarCuenta(numeroCuenta);
+
+            if (cuenta != null) {
+                cargarDatosFormulario(cuenta);
+            }
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo consultar la cuenta:\n" + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+});
 
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -543,10 +725,6 @@ public class FrmCatalogoCuentasPanel extends JPanel {
 
         btnBuscar.addActionListener(e -> filtrarCuentas());
 
-        
-        // Fila de ejemplo seleccionada, solo para apreciar el estilo
-        tblCatalogoCuentas.setRowSelectionInterval(0, 0);
-
         scrCatalogo = new JScrollPane(tblCatalogoCuentas,
                 JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -554,6 +732,669 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         scrCatalogo.getViewport().setBackground(COLOR_TARJETA);
 
         pnlTabla.add(scrCatalogo, BorderLayout.CENTER);
+    }
+    // =========================================================
+    // CARGAR LOS DATOS DE UNA CUENTA EN EL FORMULARIO
+    // =========================================================
+
+    private void cargarDatosFormulario(CuentaContable cuenta) {
+
+    txtNumeroCuenta.setText(
+            String.valueOf(cuenta.getNumeroCuenta()));
+
+    txtDescripcion.setText(cuenta.getDescripcion());
+
+    cmbTipoCuenta.setSelectedItem(cuenta.getTipoCuenta());
+
+    txtNivelCuenta.setText(
+            String.valueOf(cuenta.getNivelCuenta()));
+
+    // Actualizar el selector y seleccionar la cuenta padre actual.
+    actualizarComboCuentasPadre(
+            cuenta.getNumeroCuenta(),
+            cuenta.getCuentaPadre());
+
+    cmbGrupoCuenta.setSelectedItem(cuenta.getGrupoCuenta());
+
+    txtFechaCreacion.setText(cuenta.getFechaCreacion());
+    txtHoraCreacion.setText(cuenta.getHoraCreacion());
+
+    txtDebitoAcum.setText(String.format(
+            Locale.US, "%.2f", cuenta.getDebitoAcumulado()));
+
+    txtCreditoAcum.setText(String.format(
+            Locale.US, "%.2f", cuenta.getCreditoAcumulado()));
+
+    txtBalanceCuenta.setText(String.format(
+            Locale.US, "%.2f", cuenta.getBalance()));
+}
+    
+     // =========================================================
+    // OBTENER LA CUENTA SELECCIONADA EN LA TABLA
+   // =========================================================
+
+    private CuentaContable obtenerCuentaSeleccionada() {
+
+    int filaSeleccionada = tblCatalogoCuentas.getSelectedRow();
+
+    if (filaSeleccionada < 0) {
+        return null;
+    }
+
+    int filaModelo = tblCatalogoCuentas.convertRowIndexToModel(filaSeleccionada);
+
+    int numeroCuenta = Integer.parseInt(
+            modeloCatalogo.getValueAt(filaModelo, 0).toString());
+
+    try {
+
+        // Buscamos la cuenta en el archivo TXT.
+        return archivoCatalogo.buscarCuenta(numeroCuenta);
+
+    } catch (IOException ex) {
+
+        JOptionPane.showMessageDialog(this,
+                "No se pudo consultar la cuenta:\n" + ex.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE);
+
+        return null;
+    }
+}
+    
+      // =========================================================
+     // VALIDAR LA CUENTA PADRE
+    // =========================================================
+
+    private boolean validarCuentaPadre(
+        int numeroCuenta,
+        int cuentaPadre,
+        int nivelCuenta) throws IOException {
+
+    // El valor 0 representa que no tiene cuenta padre.
+    if (cuentaPadre == 0) {
+        return true;
+    }
+
+    // Una cuenta no puede ser su propia cuenta padre.
+    if (numeroCuenta == cuentaPadre) {
+
+        JOptionPane.showMessageDialog(this,
+                "Una cuenta no puede ser su propia cuenta padre.",
+                "Cuenta padre incorrecta",
+                JOptionPane.WARNING_MESSAGE);
+
+        return false;
+    }
+
+    // Buscar la cuenta padre en el archivo.
+    CuentaContable padre = archivoCatalogo.buscarCuenta(cuentaPadre);
+
+    if (padre == null
+            || !"ACTIVO".equalsIgnoreCase(padre.getEstado())) {
+
+        JOptionPane.showMessageDialog(this,
+                "La cuenta padre no existe o está desactivada.",
+                "Cuenta padre incorrecta",
+                JOptionPane.WARNING_MESSAGE);
+
+        return false;
+    }
+
+    // La cuenta padre debe ser General.
+    if (!"General".equalsIgnoreCase(padre.getTipoCuenta())) {
+
+        JOptionPane.showMessageDialog(this,
+                "La cuenta padre debe ser de tipo General.",
+                "Cuenta padre incorrecta",
+                JOptionPane.WARNING_MESSAGE);
+
+        return false;
+    }
+
+    // El nivel del padre debe ser menor.
+    if (padre.getNivelCuenta() >= nivelCuenta) {
+
+        JOptionPane.showMessageDialog(this,
+                "El nivel de la cuenta padre debe ser menor "
+                + "que el nivel de la cuenta hija.",
+                "Nivel incorrecto",
+                JOptionPane.WARNING_MESSAGE);
+
+        return false;
+    }
+
+    return true;
+}
+    
+    // =========================================================
+    // CARGAR LAS CUENTAS DESDE EL ARCHIVO TXT
+    // =========================================================
+
+    private void cargarTablaCatalogo() {
+
+    try {
+
+        // Recuperar todas las cuentas guardadas en el archivo.
+        ArrayList<CuentaContable> cuentas =
+                archivoCatalogo.cargarCuentas();
+
+        // Eliminar las filas anteriores de la tabla.
+        modeloCatalogo.setRowCount(0);
+
+        // Recorrer las cuentas recuperadas.
+        for (CuentaContable c : cuentas) {
+
+            // Mostrar "-" cuando la cuenta no tenga padre.
+            Object cuentaPadre = c.getCuentaPadre() == 0
+                    ? "-"
+                    : c.getCuentaPadre();
+
+            // Convertir el estado interno a un texto para la tabla.
+            String estado = "ACTIVO".equalsIgnoreCase(c.getEstado())
+                    ? "Habilitado"
+                    : "Deshabilitado";
+
+            // Agregar los datos de la cuenta como una fila.
+            modeloCatalogo.addRow(new Object[]{
+
+                c.getNumeroCuenta(),
+                c.getDescripcion(),
+                c.getTipoCuenta(),
+                c.getNivelCuenta(),
+                cuentaPadre,
+                c.getGrupoCuenta(),
+                c.getFechaCreacion(),
+                c.getHoraCreacion(),
+
+                String.format(Locale.US, "%.2f",
+                        c.getDebitoAcumulado()),
+
+                String.format(Locale.US, "%.2f",
+                        c.getCreditoAcumulado()),
+
+                String.format(Locale.US, "%.2f",
+                        c.getBalance()),
+
+                estado
+            });
+        }
+
+        // Seleccionar la primera fila solamente si existen cuentas.
+        if (modeloCatalogo.getRowCount() > 0) {
+            tblCatalogoCuentas.setRowSelectionInterval(0, 0);
+        }
+
+    } catch (IOException e) {
+
+        // Informar si ocurre un problema al leer el archivo.
+        JOptionPane.showMessageDialog(
+                this,
+                "No se pudo cargar el catálogo de cuentas:\n"
+                + e.getMessage(),
+                "Error al cargar el catálogo",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+      // =========================================================
+     // CREAR UNA NUEVA CUENTA
+    // =========================================================
+
+    private void crearCuenta() {
+
+    try {
+
+        // 1. Obtener los datos escritos o seleccionados.
+        String numeroTexto = txtNumeroCuenta.getText().trim();
+        String descripcion = txtDescripcion.getText().trim();
+        String tipo = cmbTipoCuenta.getSelectedItem().toString();
+        String nivelTexto = txtNivelCuenta.getText().trim();
+        String grupo = cmbGrupoCuenta.getSelectedItem().toString();
+
+        // 2. Validar los campos obligatorios.
+        if (numeroTexto.isEmpty()
+                || descripcion.isEmpty()
+                || nivelTexto.isEmpty()
+                || tipo.isEmpty()
+                || grupo.isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Debe completar todos los campos obligatorios.",
+                    "Datos incompletos",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // 3. Convertir número y nivel a valores enteros.
+        int numeroCuenta;
+        int nivelCuenta;
+
+        try {
+            numeroCuenta = Integer.parseInt(numeroTexto);
+            nivelCuenta = Integer.parseInt(nivelTexto);
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "El número de cuenta y el nivel deben ser números enteros.",
+                    "Datos incorrectos",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        if (numeroCuenta <= 0 || nivelCuenta <= 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "El número de cuenta y el nivel deben ser mayores que cero.",
+                    "Datos incorrectos",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // 4. Obtener y validar la cuenta padre.
+        int cuentaPadre = obtenerNumeroCuentaPadre();
+
+        if (cuentaPadre < 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una cuenta padre válida.",
+                    "Cuenta padre incorrecta",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        if (cuentaPadre != 0) {
+
+            // Buscar la cuenta padre en el archivo.
+            CuentaContable padre = null;
+
+            for (CuentaContable cuenta : archivoCatalogo.cargarCuentas()) {
+
+                if (cuenta.getNumeroCuenta() == cuentaPadre) {
+                    padre = cuenta;
+                    break;
+                }
+            }
+
+            if (padre == null
+                    || !"ACTIVO".equalsIgnoreCase(padre.getEstado())) {
+
+                JOptionPane.showMessageDialog(this,
+                        "La cuenta padre no existe o está desactivada.",
+                        "Cuenta padre incorrecta",
+                        JOptionPane.WARNING_MESSAGE);
+
+                return;
+            }
+
+            // La cuenta padre debe ser General.
+            if (!"General".equalsIgnoreCase(padre.getTipoCuenta())) {
+
+                JOptionPane.showMessageDialog(this,
+                        "La cuenta padre debe ser de tipo General.",
+                        "Cuenta padre incorrecta",
+                        JOptionPane.WARNING_MESSAGE);
+
+                return;
+            }
+
+            // El nivel del padre debe ser menor.
+            if (padre.getNivelCuenta() >= nivelCuenta) {
+
+                JOptionPane.showMessageDialog(this,
+                        "El nivel de la cuenta padre debe ser menor "
+                        + "que el nivel de la cuenta nueva.",
+                        "Nivel incorrecto",
+                        JOptionPane.WARNING_MESSAGE);
+
+                return;
+            }
+        }
+
+        // 5. Obtener la fecha y hora reales del sistema.
+        DateTimeFormatter formatoFecha =
+                DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        DateTimeFormatter formatoHora =
+                DateTimeFormatter.ofPattern("hh:mm a", Locale.US);
+
+        String fecha = LocalDate.now().format(formatoFecha);
+        String hora = LocalTime.now().format(formatoHora);
+
+        // 6. Crear el objeto con los datos de la cuenta.
+        CuentaContable nuevaCuenta = new CuentaContable(
+                numeroCuenta,
+                descripcion,
+                tipo,
+                nivelCuenta,
+                cuentaPadre,
+                grupo,
+                fecha,
+                hora,
+                0.0,       // Débito acumulado inicial.
+                0.0,       // Crédito acumulado inicial.
+                0.0,       // Balance inicial.
+                "ACTIVO"   // Estado inicial.
+        );
+
+        // 7. Guardar la cuenta en el archivo TXT.
+        boolean resultado = archivoCatalogo.agregarCuenta(nuevaCuenta);
+
+        if (resultado) {
+
+            JOptionPane.showMessageDialog(this,
+                    "La cuenta se registró correctamente.",
+                    "Cuenta creada",
+                    JOptionPane.INFORMATION_MESSAGE);
+
+            // Actualizar la tabla con los datos guardados.
+            cargarTablaCatalogo();
+
+            // Limpiar el formulario.
+            limpiarCampos();
+
+        } else {
+
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo registrar la cuenta. "
+                    + "Verifique que el número no exista "
+                    + "y que los datos sean válidos.",
+                    "Error al crear cuenta",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+
+    } catch (IOException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "Ocurrió un error al acceder al catálogo:\n"
+                + e.getMessage(),
+                "Error de archivo",
+                JOptionPane.ERROR_MESSAGE);
+    }
+}
+    
+    // =========================================================
+    // MODIFICAR UNA CUENTA EXISTENTE
+    // =========================================================
+
+    private void modificarCuenta() {
+
+    try {
+
+        // Obtener la cuenta seleccionada.
+        CuentaContable cuentaActual = obtenerCuentaSeleccionada();
+
+        if (cuentaActual == null) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una cuenta de la tabla para modificar.",
+                    "Ninguna cuenta seleccionada",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // No permitir modificar cuentas desactivadas.
+        if (!"ACTIVO".equalsIgnoreCase(cuentaActual.getEstado())) {
+
+            JOptionPane.showMessageDialog(this,
+                    "No se puede modificar una cuenta desactivada.",
+                    "Cuenta inactiva",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // Obtener los datos del formulario.
+        String descripcion = txtDescripcion.getText().trim();
+        String tipo = cmbTipoCuenta.getSelectedItem().toString();
+        String nivelTexto = txtNivelCuenta.getText().trim();
+        String grupo = cmbGrupoCuenta.getSelectedItem().toString();
+
+        // Validar campos obligatorios.
+        if (descripcion.isEmpty() || nivelTexto.isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Complete los campos obligatorios.",
+                    "Datos incompletos",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        int nivelCuenta;
+
+        try {
+            nivelCuenta = Integer.parseInt(nivelTexto);
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "El nivel debe ser un número entero.",
+                    "Nivel incorrecto",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        if (nivelCuenta <= 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "El nivel debe ser mayor que cero.",
+                    "Nivel incorrecto",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // Obtener el número de la cuenta seleccionada.
+        // El número no se modifica.
+        int numeroCuenta = cuentaActual.getNumeroCuenta();
+
+        // Obtener la cuenta padre seleccionada.
+        int cuentaPadre = obtenerNumeroCuentaPadre();
+
+        if (cuentaPadre < 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una cuenta padre válida.",
+                    "Cuenta padre incorrecta",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // Validar la relación con la cuenta padre.
+        if (!validarCuentaPadre(
+                numeroCuenta, cuentaPadre, nivelCuenta)) {
+
+            return;
+        }
+
+        // Crear el objeto con los nuevos datos.
+        CuentaContable cuentaModificada = new CuentaContable(
+                numeroCuenta,
+                descripcion,
+                tipo,
+                nivelCuenta,
+                cuentaPadre,
+                grupo,
+                cuentaActual.getFechaCreacion(),
+                cuentaActual.getHoraCreacion(),
+                cuentaActual.getDebitoAcumulado(),
+                cuentaActual.getCreditoAcumulado(),
+                cuentaActual.getBalance(),
+                cuentaActual.getEstado()
+        );
+
+        // Solicitar la modificación al archivo.
+        boolean resultado = archivoCatalogo.modificarCuenta(
+                numeroCuenta, cuentaModificada);
+
+        if (resultado) {
+
+            JOptionPane.showMessageDialog(this,
+                    "La cuenta se modificó correctamente.",
+                    "Modificación exitosa",
+                    JOptionPane.INFORMATION_MESSAGE);
+
+            cargarTablaCatalogo();
+            limpiarCampos();
+
+        } else {
+
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo modificar la cuenta. "
+                    + "Compruebe que no tenga balance.",
+                    "Modificación no permitida",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+
+    } catch (IOException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "Ocurrió un error al modificar la cuenta:\n"
+                + e.getMessage(),
+                "Error de archivo",
+                JOptionPane.ERROR_MESSAGE);
+    }
+}
+    
+    // =========================================================
+    // DESACTIVAR UNA CUENTA
+    // =========================================================
+
+    private void desactivarCuenta() {
+
+    try {
+
+        // Obtener la cuenta seleccionada.
+        CuentaContable cuenta = obtenerCuentaSeleccionada();
+
+        if (cuenta == null) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una cuenta de la tabla para desactivarla.",
+                    "Ninguna cuenta seleccionada",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // Comprobar si ya está desactivada.
+        if ("INACTIVO".equalsIgnoreCase(cuenta.getEstado())) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Esta cuenta ya se encuentra desactivada.",
+                    "Cuenta inactiva",
+                    JOptionPane.INFORMATION_MESSAGE);
+
+            return;
+        }
+
+        // Pedir confirmación antes de desactivar.
+        int confirmacion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Está seguro de que desea desactivar la cuenta "
+                + cuenta.getNumeroCuenta() + " - "
+                + cuenta.getDescripcion() + "?",
+                "Confirmar desactivación",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirmacion != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        // Cambiar el estado en el archivo TXT.
+        boolean resultado = archivoCatalogo.desactivarCuenta(
+                cuenta.getNumeroCuenta());
+
+        if (resultado) {
+
+            JOptionPane.showMessageDialog(this,
+                    "La cuenta fue desactivada correctamente.",
+                    "Desactivación exitosa",
+                    JOptionPane.INFORMATION_MESSAGE);
+
+            cargarTablaCatalogo();
+            limpiarCampos();
+
+        } else {
+
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo desactivar la cuenta.",
+                    "Error",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+
+    } catch (IOException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "Ocurrió un error al desactivar la cuenta:\n"
+                + e.getMessage(),
+                "Error de archivo",
+                JOptionPane.ERROR_MESSAGE);
+    }
+}
+    
+    // =========================================================
+    // LIMPIAR LOS CAMPOS DEL FORMULARIO
+    // =========================================================
+
+    private void limpiarCampos() {
+
+    txtNumeroCuenta.setText("");
+    txtDescripcion.setText("");
+
+    cmbTipoCuenta.setSelectedIndex(0);
+
+    txtNivelCuenta.setText("1");
+
+    cmbCuentaPadre.setSelectedIndex(0);
+
+    cmbGrupoCuenta.setSelectedItem("Activo");
+
+    // Actualizar fecha y hora.
+    actualizarFechaHora();
+
+    // Los valores acumulados comienzan en cero.
+    txtDebitoAcum.setText("0.00");
+    txtCreditoAcum.setText("0.00");
+    txtBalanceCuenta.setText("0.00");
+
+    // Quitar cualquier selección de la tabla.
+    tblCatalogoCuentas.clearSelection();
+}
+    
+     // =========================================================
+    // ACTUALIZAR FECHA Y HORA DEL SISTEMA
+   // =========================================================
+
+    private void actualizarFechaHora() {
+
+    // Formato de fecha: día/mes/año.
+    DateTimeFormatter formatoFecha =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    // Formato de hora: 12 horas con AM/PM.
+    DateTimeFormatter formatoHora =
+            DateTimeFormatter.ofPattern("hh:mm a", Locale.US);
+
+    txtFechaCreacion.setText(
+            LocalDate.now().format(formatoFecha)
+    );
+
+    txtHoraCreacion.setText(
+            LocalTime.now().format(formatoHora)
+    );
     }
 
     // =====================================================================
@@ -572,6 +1413,18 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         btnDesactivar = new JButton("Desactivar");
         btnLimpiar    = new JButton("Limpiar");
         btnSalir      = new JButton("Salir");
+        
+        // Conecta el botón Crear con el método que registra una cuenta.
+        btnCrear.addActionListener(e -> crearCuenta());
+
+        // Conecta el botón Modificar con el método que modifica una cuenta.
+        btnModificar.addActionListener(e -> modificarCuenta());
+
+        // Conecta el botón Desactivar con el método que desactiva una cuenta.
+        btnDesactivar.addActionListener(e -> desactivarCuenta());
+
+        // Conecta el botón Limpiar con el método que limpia los campos.
+        btnLimpiar.addActionListener(e -> limpiarCampos());
 
         estilizarBoton(btnCrear,      "mas",        170, 50);
         estilizarBoton(btnModificar,  "lapiz",      170, 50);
@@ -596,7 +1449,6 @@ public class FrmCatalogoCuentasPanel extends JPanel {
 
     //  MÉTODOS AUXILIARES DE ESTILO
 
-    
     /** Filtra la tabla por Nro. Cta. (col. 0) o Descripción Cta. (col. 1). */
     private void filtrarCuentas() {
         String texto = txtBuscar.getText().trim();
