@@ -199,6 +199,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     private JTextField txtBalanceCuenta;
 
     // ===================== Tipo de cuenta (grupo) =====================
+    private JRadioButton rdoTodos;
     private JRadioButton rdoActivo;
     private JRadioButton rdoPasivo;
     private JRadioButton rdoCapital;
@@ -365,29 +366,29 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         txtBalanceCuenta = crearCampoInformativo();
 
         // ----- Primera columna (x = 0 etiqueta, x = 1 campo) -----
-        agregar(pnlCampos, crearEtiqueta("Nro. Cta. *:"), 0, 0, false);
+        agregar(pnlCampos, crearEtiqueta("Nro. Cuenta. *:"), 0, 0, false);
         agregar(pnlCampos, txtNumeroCuenta, 1, 0, true);
-        agregar(pnlCampos, crearEtiqueta("Descripción Cta. *:"), 0, 1, false);
+        agregar(pnlCampos, crearEtiqueta("Descripción. *:"), 0, 1, false);
         agregar(pnlCampos, txtDescripcion, 1, 1, true);
-        agregar(pnlCampos, crearEtiqueta("Tipo_Cta (Gral o Det) *:"), 0, 2, false);
+        agregar(pnlCampos, crearEtiqueta("Tipo de Cuenta (Gral o Det) *:"), 0, 2, false);
         agregar(pnlCampos, cmbTipoCuenta, 1, 2, true);
-        agregar(pnlCampos, crearEtiqueta("Nivel_Cta *:"), 0, 3, false);
+        agregar(pnlCampos, crearEtiqueta("Nivel *:"), 0, 3, false);
         agregar(pnlCampos, txtNivelCuenta, 1, 3, false);
 
         // ----- Segunda columna (x = 2 etiqueta, x = 3 campo) -----
-        agregar(pnlCampos, crearEtiqueta("Cta_Padre *:"), 2, 0, false);
+        agregar(pnlCampos, crearEtiqueta("Cuenta Padre *:"), 2, 0, false);
         agregar(pnlCampos, cmbCuentaPadre, 3, 0, true);
-        agregar(pnlCampos, crearEtiqueta("Grupo_Cta *:"), 2, 1, false);
+        agregar(pnlCampos, crearEtiqueta("Grupo *:"), 2, 1, false);
         agregar(pnlCampos, cmbGrupoCuenta, 3, 1, true);
-        agregar(pnlCampos, crearEtiqueta("Fecha_Creacion_Cta *:"), 2, 2, false);
+        agregar(pnlCampos, crearEtiqueta("Fecha de Creacion *:"), 2, 2, false);
         agregar(pnlCampos, pnlFecha, 3, 2, true);
-        agregar(pnlCampos, crearEtiqueta("Hora_Creacion_Cta *:"), 2, 3, false);
+        agregar(pnlCampos, crearEtiqueta("Hora de Creacion *:"), 2, 3, false);
         agregar(pnlCampos, pnlHora, 3, 3, true);
-        agregar(pnlCampos, crearEtiqueta("Debito_Acum_Cta:"), 2, 4, false);
+        agregar(pnlCampos, crearEtiqueta("Debito Acumulado:"), 2, 4, false);
         agregar(pnlCampos, txtDebitoAcum, 3, 4, true);
-        agregar(pnlCampos, crearEtiqueta("Credito_Acum_Cta:"), 2, 5, false);
+        agregar(pnlCampos, crearEtiqueta("Credito Acumulado:"), 2, 5, false);
         agregar(pnlCampos, txtCreditoAcum, 3, 5, true);
-        agregar(pnlCampos, crearEtiqueta("Balance_Cta:"), 2, 6, false);
+        agregar(pnlCampos, crearEtiqueta("Balance:"), 2, 6, false);
         agregar(pnlCampos, txtBalanceCuenta, 3, 6, true);
 
         pnlDatosCuenta.add(lblTituloDatos, BorderLayout.NORTH);
@@ -459,7 +460,8 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     // =====================================================================
     //  SECCIÓN: TIPO DE CUENTA (GRUPO)
     // =====================================================================
-    private void construirGrupoCuenta() {
+    
+private void construirGrupoCuenta() {
 
     pnlGrupoCuenta = new JPanel(new BorderLayout());
     pnlGrupoCuenta.setBackground(COLOR_TARJETA);
@@ -469,11 +471,13 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     // Título del panel.
     lblTituloGrupo = crearTitulo("Grupo contable");
 
-    pnlRadios = new JPanel(new GridLayout(6, 1, 0, 4));
+    // Ahora tendremos siete opciones.
+    pnlRadios = new JPanel(new GridLayout(7, 1, 0, 4));
     pnlRadios.setOpaque(false);
     pnlRadios.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 10));
 
-    // Creamos las seis opciones de grupo contable.
+    // Crear las opciones de filtro.
+    rdoTodos   = crearRadio("Todos");
     rdoActivo   = crearRadio("Activo");
     rdoPasivo   = crearRadio("Pasivo");
     rdoCapital  = crearRadio("Capital");
@@ -481,12 +485,17 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     rdoCostos   = crearRadio("Costos");
     rdoGastos   = crearRadio("Gastos");
 
-    // Agrupamos los botones para permitir una sola selección.
+    // Agrupar los botones.
     grpGrupoCuenta = new ButtonGroup();
 
     JRadioButton[] radios = {
-        rdoActivo, rdoPasivo, rdoCapital,
-        rdoIngresos, rdoCostos, rdoGastos
+        rdoTodos,
+        rdoActivo,
+        rdoPasivo,
+        rdoCapital,
+        rdoIngresos,
+        rdoCostos,
+        rdoGastos
     };
 
     for (JRadioButton r : radios) {
@@ -494,36 +503,24 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         grpGrupoCuenta.add(r);
         pnlRadios.add(r);
 
-        // Resalta en morado la opción seleccionada.
+        // Cambiar el color de la opción seleccionada.
         r.addItemListener(e ->
-            r.setForeground(r.isSelected() ? COLOR_MORADO : COLOR_TEXTO)
+            r.setForeground(
+                r.isSelected() ? COLOR_MORADO : COLOR_TEXTO
+            )
         );
 
-        // Sincroniza el botón con el desplegable.
-        r.addActionListener(e ->
-            cmbGrupoCuenta.setSelectedItem(r.getText())
-        );
+        // Aplicar el filtro al seleccionar una opción.
+        r.addActionListener(e -> filtrarCuentas());
     }
 
-    // Si cambia el desplegable, también cambia el botón seleccionado.
-    cmbGrupoCuenta.addActionListener(e -> {
-
-        String grupo = (String) cmbGrupoCuenta.getSelectedItem();
-
-        rdoActivo.setSelected("Activo".equals(grupo));
-        rdoPasivo.setSelected("Pasivo".equals(grupo));
-        rdoCapital.setSelected("Capital".equals(grupo));
-        rdoIngresos.setSelected("Ingresos".equals(grupo));
-        rdoCostos.setSelected("Costos".equals(grupo));
-        rdoGastos.setSelected("Gastos".equals(grupo));
-    });
-
-    // Selección inicial.
-    rdoActivo.setSelected(true);
+    // Seleccionar Todos inicialmente.
+    rdoTodos.setSelected(true);
 
     pnlGrupoCuenta.add(lblTituloGrupo, BorderLayout.NORTH);
     pnlGrupoCuenta.add(pnlRadios, BorderLayout.CENTER);
 }
+
     
       // =========================================================
      // OBTENER EL NÚMERO DE LA CUENTA PADRE
@@ -599,7 +596,15 @@ public class FrmCatalogoCuentasPanel extends JPanel {
             }
         };
 
-        tblCatalogoCuentas = new JTable(modeloCatalogo);
+        tblCatalogoCuentas = new JTable(modeloCatalogo) {
+            // Si la ventana es más ancha que las columnas, la tabla se estira;
+            // si es más angosta, aparece el scroll horizontal.
+            @Override
+            public boolean getScrollableTracksViewportWidth() {
+                return getParent() instanceof JViewport
+                        && getPreferredSize().width < getParent().getWidth();
+            }
+        };
         tblCatalogoCuentas.setFont(FUENTE);
         tblCatalogoCuentas.setForeground(COLOR_TEXTO);
         tblCatalogoCuentas.setBackground(Color.WHITE);
@@ -610,12 +615,11 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         tblCatalogoCuentas.setSelectionBackground(COLOR_SELECCION);
         tblCatalogoCuentas.setSelectionForeground(COLOR_TEXTO);
         tblCatalogoCuentas.setFillsViewportHeight(true);
-        tblCatalogoCuentas.setAutoResizeMode(JTable.AUTO_RESIZE_OFF); // activa el scroll horizontal
+        tblCatalogoCuentas.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 
         // Encabezado morado con letras blancas
         JTableHeader header = tblCatalogoCuentas.getTableHeader();
         header.setReorderingAllowed(false);
-        header.setPreferredSize(new Dimension(0, 34));
         header.setDefaultRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object v, boolean sel,
@@ -626,6 +630,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
                 setFont(FUENTE_NEGRITA);
                 setHorizontalAlignment(CENTER);
                 setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(120, 80, 105)));
+                setPreferredSize(new Dimension(0, 34));  
                 return this;
             }
         });
@@ -1087,15 +1092,12 @@ private void crearCuenta() {
             return;
         }
 
-        // 8. Obtener la fecha y hora reales del sistema.
-        DateTimeFormatter formatoFecha =
-                DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                // Actualizar la fecha y hora del formulario.
+        actualizarFechaHora();
 
-        DateTimeFormatter formatoHora =
-                DateTimeFormatter.ofPattern("hh:mm a", Locale.US);
-
-        String fecha = LocalDate.now().format(formatoFecha);
-        String hora = LocalTime.now().format(formatoHora);
+        // Obtener los valores que se mostrarán y guardarán.
+        String fecha = txtFechaCreacion.getText();
+        String hora = txtHoraCreacion.getText();
 
         // 9. Crear el objeto con los datos de la cuenta.
         CuentaContable nuevaCuenta = new CuentaContable(
@@ -1479,18 +1481,87 @@ private void crearCuenta() {
 
     //  MÉTODOS AUXILIARES DE ESTILO
 
-    /** Filtra la tabla por Nro. Cta. (col. 0) o Descripción Cta. (col. 1). */
-    private void filtrarCuentas() {
-        String texto = txtBuscar.getText().trim();
+    
+/**
+ * Filtra la tabla por número, descripción y grupo contable.
+ */
+private void filtrarCuentas() {
 
-        if (texto.isEmpty()) {
-            sorterCatalogo.setRowFilter(null);
-        } else {
-            sorterCatalogo.setRowFilter(
-                    RowFilter.regexFilter(
-                            "(?i)" + java.util.regex.Pattern.quote(texto), 0, 1));
-        }
+    // Lista de filtros que se aplicarán simultáneamente.
+    ArrayList<RowFilter<Object, Object>> filtros =
+            new ArrayList<>();
+
+    // -----------------------------------------
+    // 1. FILTRO POR TEXTO
+    // -----------------------------------------
+
+    String texto = txtBuscar.getText().trim();
+
+    if (!texto.isEmpty()) {
+
+        filtros.add(
+            RowFilter.regexFilter(
+                "(?i)" + java.util.regex.Pattern.quote(texto),
+                0, 1
+            )
+        );
     }
+
+    // -----------------------------------------
+    // 2. FILTRO POR GRUPO CONTABLE
+    // -----------------------------------------
+
+    String grupoSeleccionado = null;
+
+    if (rdoActivo.isSelected()) {
+        grupoSeleccionado = "Activo";
+
+    } else if (rdoPasivo.isSelected()) {
+        grupoSeleccionado = "Pasivo";
+
+    } else if (rdoCapital.isSelected()) {
+        grupoSeleccionado = "Capital";
+
+    } else if (rdoIngresos.isSelected()) {
+        grupoSeleccionado = "Ingresos";
+
+    } else if (rdoCostos.isSelected()) {
+        grupoSeleccionado = "Costos";
+
+    } else if (rdoGastos.isSelected()) {
+        grupoSeleccionado = "Gastos";
+    }
+
+    // Si se seleccionó un grupo específico,
+    // filtrar por la columna 5 (Grupo Contable).
+    if (grupoSeleccionado != null) {
+
+        filtros.add(
+            RowFilter.regexFilter(
+                "(?i)^" +
+                java.util.regex.Pattern.quote(grupoSeleccionado) +
+                "$",
+                5
+            )
+        );
+    }
+
+    // -----------------------------------------
+    // 3. APLICAR TODOS LOS FILTROS
+    // -----------------------------------------
+
+    if (filtros.isEmpty()) {
+
+        sorterCatalogo.setRowFilter(null);
+
+    } else {
+
+        sorterCatalogo.setRowFilter(
+            RowFilter.andFilter(filtros)
+        );
+    }
+}
+
 
     /** Franja morada con texto blanco que va encima de cada tarjeta. */
     private JLabel crearTitulo(String texto) {

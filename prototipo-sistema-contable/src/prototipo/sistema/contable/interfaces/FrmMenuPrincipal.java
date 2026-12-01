@@ -394,16 +394,18 @@ btnConsultas.addActionListener(e ->
     seleccionarBotonMenu(btnConsultas));
 
 seleccionarBotonMenu(btnInicio);
-    //permisos del menu
-    
-    this.usuarioActual = usuario;
-    
-        // Controlar las opciones según el tipo de usuario
-    if (usuarioActual.getTipoUsuario().equalsIgnoreCase("Administrador")) {
-        itemUsuario.setVisible(true);
-    } else {
-        itemUsuario.setVisible(false);
-    }
+        // PERMISOS DEL MENÚ
+
+    boolean esAdministrador =
+            usuarioActual != null
+            && "Administrador".equalsIgnoreCase(
+                    usuarioActual.getTipoUsuario()
+            );
+
+    // Opciones exclusivas para administradores
+    itemUsuario.setVisible(esAdministrador);
+    itemCatalogoMantenimiento.setVisible(esAdministrador);
+    itemCatalogoConsulta.setVisible(esAdministrador);
     
     java.net.URL rutaControl = getClass().getResource(
             "/Imagenes/control.png"
@@ -937,11 +939,12 @@ private void mostrarInicio() {
     seleccionarBoton(btnInicio);
 }
 
- private void abrirCatalogoCuentas() {
+private void abrirCatalogoCuentas() {
 
-    // Verificar los permisos del usuario actual.
+    // Verificar los permisos del usuario
     if (usuarioActual == null
-            || !"Administrador".equalsIgnoreCase(usuarioActual.getTipoUsuario())) {
+            || !"Administrador".equalsIgnoreCase(
+                    usuarioActual.getTipoUsuario())) {
 
         javax.swing.JOptionPane.showMessageDialog(
                 this,
@@ -953,8 +956,10 @@ private void mostrarInicio() {
         return;
     }
 
-    // Abrir el catálogo si el usuario es administrador.
-    FrmCatalogoCuentasPanel panelCatalogo = new FrmCatalogoCuentasPanel();
+    // Abrir el catálogo de cuentas
+    FrmCatalogoCuentasPanel panelCatalogo =
+            new FrmCatalogoCuentasPanel();
+
     panelCatalogo.setAccionSalir(this::mostrarInicio);
 
     mostrarEnContenido(panelCatalogo);
