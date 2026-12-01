@@ -15,13 +15,27 @@ public class FrmLogin extends javax.swing.JFrame {
     public FrmLogin() {
         initComponents();
 
+        txtContrasena.addActionListener(e -> btnIniciarSesion.doClick());
+        
+        btnIniciarSesion.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        btnIniciarSesion.setBackground(new java.awt.Color(90, 48, 73));
+        btnIniciarSesion.setForeground(java.awt.Color.WHITE);
+        btnIniciarSesion.setFocusPainted(false);
+        btnIniciarSesion.setBorderPainted(false);
+        btnIniciarSesion.setContentAreaFilled(true);
+        btnIniciarSesion.setOpaque(true);
+        
         caracterOculto = txtContrasena.getEchoChar();
 
         configurarAvisoCapsLock();
 
         setLocationRelativeTo(null);
         setResizable(false);
+        
+
+        
     }
+    
 
     private Autenticacion autenticacion = new Autenticacion();
     

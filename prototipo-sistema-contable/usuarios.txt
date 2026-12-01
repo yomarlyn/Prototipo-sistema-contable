@@ -4,3 +4,4 @@ Elvira;Martinez;elvira@gmail.com;Femenino;elvira07;8ghObzHy1fSRGxJ9/OsAOg==:cMvK
 Fausto;Martinez;faustomartinez@gmail.com;Masculino;FaustoProfe;QFeLzOzc8gPlPHimKut1iA==:6PuA2VngZpKIC+SSNQ4dJZuY/JuU32llcVVEzUdtF5Q=;Administrador;ACTIVO
 MarcosAlexis;Jimenez;marcos24alexis@gmail.com;Masculino;Marcos_24;reYrzUHb5vSi5HrDwZ2KjA==:IWEMzDGq17Jlsi2atlG/Dw/Ei8wtVSBaLQnkt2iRiLg=;Administrador;INACTIVO
 juan pablo y duarte;mama;;Masculino;fmj;Bcy6mcoFukPT9aNW8LQXGw==:5P8WM+URytq8kUniyO2dqByLtKe0/5Ed8bvSUHbkpCM=;Usuario normal;ACTIVO
+usuario;fake;usuariofake@gmail.com;Masculino;usuario;d+PW4F2bj3lm2NjTpfM/vg==:3+Qlgnu5BQI9J8gKZ0ImQhNn+X9NNACkAZGPrDr/+uA=;Usuario normal;ACTIVO
