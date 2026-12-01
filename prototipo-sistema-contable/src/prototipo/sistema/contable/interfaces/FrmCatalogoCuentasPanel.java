@@ -38,6 +38,8 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     private static final Color COLOR_TARJETA      = new Color(255, 252, 247);
     private static final Color COLOR_SOLO_LECTURA = new Color(232, 228, 230);
     private static final Color COLOR_SELECCION    = new Color(214, 190, 210);
+    private static final Color COLOR_CREANDO = new Color(46, 110, 40);
+    private static final Color COLOR_ERROR   = new Color(150, 45, 45);
 
     private static final Font FUENTE         = new Font("SansSerif", Font.PLAIN, 13);
     private static final Font FUENTE_NEGRITA = new Font("SansSerif", Font.BOLD, 13);
@@ -207,6 +209,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     private JRadioButton rdoCostos;
     private JRadioButton rdoGastos;
     private ButtonGroup grpGrupoCuenta;
+    private JButton btnEliminar;
 
     // ===================== Búsqueda =====================
     private JTextField txtBuscar;
@@ -222,12 +225,15 @@ public class FrmCatalogoCuentasPanel extends JPanel {
    private ArchivoCatalogoCuentas archivoCatalogo;
     
     // ===================== Botones =====================
-    private JButton btnCrear;
-    private JButton btnModificar;
-    private JButton btnDesactivar;
+    private JButton btnGuardar;
     private JButton btnLimpiar;
     private JButton btnSalir;
     private Runnable accionSalir;
+
+    // ===================== Estado del formulario =====================
+    private JLabel lblModoCuenta;                  // "Creando cuenta" / "Modificando cuenta"
+    private CuentaContable cuentaEnEdicion;        // cuenta cargada en el formulario (null si es nueva)
+    private boolean cargandoFormulario = false;    // evita que el campo número se dispare a sí mismo
 
     // ===================== Constructor =====================
     public FrmCatalogoCuentasPanel() {
@@ -321,6 +327,9 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         pnlDatosCuenta.setBorder(BorderFactory.createLineBorder(COLOR_BORDE));
 
         lblTituloDatos = crearTitulo("Datos de la Cuenta");
+        lblModoCuenta = new JLabel(" ");
+        lblModoCuenta.setFont(new Font("SansSerif", Font.BOLD, 14));
+        lblModoCuenta.setBorder(BorderFactory.createEmptyBorder(0, 23, 10, 15));
 
         pnlCampos = new JPanel(new GridBagLayout());
         pnlCampos.setOpaque(false);
@@ -328,6 +337,17 @@ public class FrmCatalogoCuentasPanel extends JPanel {
 
         // ----- Creación de componentes -----
         txtNumeroCuenta = crearCampoTexto("Ej. 101");
+                // Búsqueda en tiempo real: cada dígito comprueba si la cuenta existe.
+        txtNumeroCuenta.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) { verificarNumeroCuenta(); }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) { verificarNumeroCuenta(); }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) { verificarNumeroCuenta(); }
+        });
         txtDescripcion  = crearCampoTexto("Ej. Caja General");
 
         cmbTipoCuenta = new JComboBox<>(new String[]{"General", "Detalle"});
@@ -390,10 +410,14 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         agregar(pnlCampos, txtCreditoAcum, 3, 5, true);
         agregar(pnlCampos, crearEtiqueta("Balance:"), 2, 6, false);
         agregar(pnlCampos, txtBalanceCuenta, 3, 6, true);
-
+        
+        
         pnlDatosCuenta.add(lblTituloDatos, BorderLayout.NORTH);
         pnlDatosCuenta.add(pnlCampos, BorderLayout.CENTER);
+        pnlDatosCuenta.add(lblModoCuenta, BorderLayout.SOUTH);   // <- nuevo
     }
+    
+    
     
     // =========================================================
     // CARGAR LAS CUENTAS QUE PUEDEN SER CUENTAS PADRE
@@ -582,12 +606,12 @@ private void construirGrupoCuenta() {
         String[] columnas = {
                 "Nro. de Cuenta", "Descripción", "Tipo de Cuenta", "Nivel", "Cuenta Padre",
                 "Grupo Contable", "Fecha de Creación", "Hora de Creación",
-                "Débito Acumulado", "Crédito Acumulado", "Balance", "Estado"
+                "Débito Acumulado", "Crédito Acumulado", "Balance"
         };
         // Las filas se generan a partir del catálogo inicial (CATALOGO_BASE)
        // La tabla comienza vacía.
       // Sus datos se cargarán posteriormente desde catalogo_cuentas.txt.
-       Object[][] datos = new Object[0][12];
+       Object[][] datos = new Object[0][11];
 
         modeloCatalogo = new DefaultTableModel(datos, columnas) {
             @Override
@@ -649,28 +673,8 @@ private void construirGrupoCuenta() {
             tblCatalogoCuentas.getColumnModel().getColumn(c).setCellRenderer(derecha);
         }
 
-        // Estado: verde (Habilitado) o rojo suave (Deshabilitado)
-        tblCatalogoCuentas.getColumnModel().getColumn(11).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable t, Object v, boolean sel,
-                                                           boolean foc, int r, int c) {
-                JLabel lbl = (JLabel) super.getTableCellRendererComponent(t, v, sel, foc, r, c);
-                lbl.setHorizontalAlignment(CENTER);
-                lbl.setFont(new Font("SansSerif", Font.BOLD, 12));
-                lbl.setOpaque(true);
-                if ("Habilitado".equals(v)) {
-                    lbl.setBackground(new Color(214, 237, 208));
-                    lbl.setForeground(new Color(46, 110, 40));
-                } else {
-                    lbl.setBackground(new Color(240, 214, 214));
-                    lbl.setForeground(new Color(150, 45, 45));
-                }
-                return lbl;
-            }
-        });
-
         // Anchos de columna
-        int[] anchos = {90, 220, 90, 80, 90, 100, 110, 100, 130, 130, 110, 120};
+        int[] anchos = {90, 220, 90, 80, 90, 100, 110, 100, 130, 130, 110};
         for (int i = 0; i < anchos.length; i++) {
             tblCatalogoCuentas.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
         }
@@ -742,10 +746,30 @@ private void construirGrupoCuenta() {
     // CARGAR LOS DATOS DE UNA CUENTA EN EL FORMULARIO
     // =========================================================
 
-    private void cargarDatosFormulario(CuentaContable cuenta) {
+    // =========================================================
+// CARGAR UNA CUENTA EN EL FORMULARIO (DESDE LA TABLA)
+// =========================================================
 
-    txtNumeroCuenta.setText(
-            String.valueOf(cuenta.getNumeroCuenta()));
+private void cargarDatosFormulario(CuentaContable cuenta) {
+
+    cargandoFormulario = true;
+
+    try {
+        txtNumeroCuenta.setText(
+                String.valueOf(cuenta.getNumeroCuenta()));
+
+        rellenarCamposCuenta(cuenta);
+
+    } finally {
+        cargandoFormulario = false;
+    }
+}
+
+// =========================================================
+// RELLENAR TODOS LOS CAMPOS EXCEPTO EL NÚMERO DE CUENTA
+// =========================================================
+
+private void rellenarCamposCuenta(CuentaContable cuenta) {
 
     txtDescripcion.setText(cuenta.getDescripcion());
 
@@ -772,6 +796,97 @@ private void construirGrupoCuenta() {
 
     txtBalanceCuenta.setText(String.format(
             Locale.US, "%.2f", cuenta.getBalance()));
+
+    // La cuenta existe: el formulario está en modo modificación.
+    cuentaEnEdicion = cuenta;
+    mostrarModo("Modificando cuenta", COLOR_MORADO);
+}
+
+// =========================================================
+// BUSCAR LA CUENTA MIENTRAS SE ESCRIBE EL NÚMERO
+// =========================================================
+
+private void verificarNumeroCuenta() {
+
+    // Si el número se está escribiendo desde el código, no hacer nada.
+    if (cargandoFormulario) {
+        return;
+    }
+
+    String texto = txtNumeroCuenta.getText().trim();
+
+    // Campo vacío: se reinicia el formulario y no se muestra ningún modo.
+    if (texto.isEmpty()) {
+        restablecerCamposSinNumero();
+        mostrarModo(" ", COLOR_TEXTO);
+        return;
+    }
+
+    // Solo se aceptan números enteros.
+    int numero;
+
+    try {
+        numero = Integer.parseInt(texto);
+
+    } catch (NumberFormatException e) {
+        restablecerCamposSinNumero();
+        mostrarModo("Número de cuenta no válido", COLOR_ERROR);
+        return;
+    }
+
+    try {
+
+        CuentaContable cuenta = archivoCatalogo.buscarCuenta(numero);
+
+        if (cuenta != null) {
+
+            // La cuenta existe: se rellenan los demás campos.
+            rellenarCamposCuenta(cuenta);
+
+        } else {
+
+            // La cuenta no existe: se prepara una cuenta nueva.
+            restablecerCamposSinNumero();
+            mostrarModo("Creando cuenta", COLOR_CREANDO);
+        }
+
+    } catch (IOException ex) {
+
+        mostrarModo("No se pudo consultar el catálogo", COLOR_ERROR);
+    }
+}
+
+// =========================================================
+// DEJAR LOS CAMPOS EN BLANCO (SIN TOCAR EL NÚMERO)
+// =========================================================
+
+// Solo actúa si el formulario traía los datos de una cuenta existente.
+// Así no se borra lo que el usuario escribe para una cuenta nueva.
+private void restablecerCamposSinNumero() {
+
+    if (cuentaEnEdicion == null) {
+        return;
+    }
+
+    txtDescripcion.setText("");
+    cmbTipoCuenta.setSelectedIndex(0);
+    txtNivelCuenta.setText("1");
+    actualizarComboCuentasPadre(0, 0);
+    cmbGrupoCuenta.setSelectedIndex(0);
+    actualizarFechaHora();
+
+    txtDebitoAcum.setText("0.00");
+    txtCreditoAcum.setText("0.00");
+    txtBalanceCuenta.setText("0.00");
+
+    cuentaEnEdicion = null;
+}
+
+// Muestra el texto de estado debajo del formulario.
+private void mostrarModo(String texto, Color color) {
+
+    lblModoCuenta.setText(texto);
+    lblModoCuenta.setForeground(color);
 }
     
      // =========================================================
@@ -896,7 +1011,7 @@ private boolean validarCuentaPadre(
     // CARGAR LAS CUENTAS DESDE EL ARCHIVO TXT
     // =========================================================
 
-    private void cargarTablaCatalogo() {
+   private void cargarTablaCatalogo() {
 
     try {
 
@@ -907,7 +1022,6 @@ private boolean validarCuentaPadre(
         // Eliminar las filas anteriores de la tabla.
         modeloCatalogo.setRowCount(0);
 
-        // Recorrer las cuentas recuperadas.
         for (CuentaContable c : cuentas) {
 
             // Mostrar "-" cuando la cuenta no tenga padre.
@@ -915,12 +1029,6 @@ private boolean validarCuentaPadre(
                     ? "-"
                     : c.getCuentaPadre();
 
-            // Convertir el estado interno a un texto para la tabla.
-            String estado = "ACTIVO".equalsIgnoreCase(c.getEstado())
-                    ? "Habilitado"
-                    : "Deshabilitado";
-
-            // Agregar los datos de la cuenta como una fila.
             modeloCatalogo.addRow(new Object[]{
 
                 c.getNumeroCuenta(),
@@ -939,20 +1047,12 @@ private boolean validarCuentaPadre(
                         c.getCreditoAcumulado()),
 
                 String.format(Locale.US, "%.2f",
-                        c.getBalance()),
-
-                estado
+                        c.getBalance())
             });
-        }
-
-        // Seleccionar la primera fila solamente si existen cuentas.
-        if (modeloCatalogo.getRowCount() > 0) {
-            tblCatalogoCuentas.setRowSelectionInterval(0, 0);
         }
 
     } catch (IOException e) {
 
-        // Informar si ocurre un problema al leer el archivo.
         JOptionPane.showMessageDialog(
                 this,
                 "No se pudo cargar el catálogo de cuentas:\n"
@@ -963,23 +1063,23 @@ private boolean validarCuentaPadre(
     }
 }
 
-    
+
 // =========================================================
-// CREAR UNA NUEVA CUENTA
+// GUARDAR: CREA LA CUENTA NUEVA O GUARDA LOS CAMBIOS
 // =========================================================
 
-private void crearCuenta() {
+private void guardarCuenta() {
 
     try {
 
-        // 1. Obtener los datos escritos o seleccionados.
+        // 1. Obtener los datos del formulario.
         String numeroTexto = txtNumeroCuenta.getText().trim();
         String descripcion = txtDescripcion.getText().trim();
         String tipo = cmbTipoCuenta.getSelectedItem().toString();
         String nivelTexto = txtNivelCuenta.getText().trim();
         String grupo = cmbGrupoCuenta.getSelectedItem().toString();
 
-        // 2. Comprobar que se haya escrito el número de cuenta.
+        // 2. Validar el número de cuenta.
         if (numeroTexto.isEmpty()) {
 
             JOptionPane.showMessageDialog(this,
@@ -990,7 +1090,6 @@ private void crearCuenta() {
             return;
         }
 
-        // 3. Convertir el número de cuenta a entero.
         int numeroCuenta;
 
         try {
@@ -1016,25 +1115,8 @@ private void crearCuenta() {
             return;
         }
 
-        // 4. Comprobar si la cuenta ya existe en el archivo.
-        CuentaContable cuentaExistente =
-                archivoCatalogo.buscarCuenta(numeroCuenta);
-
-        if (cuentaExistente != null) {
-
-            JOptionPane.showMessageDialog(this,
-                    "Esta cuenta ya existe.",
-                    "Cuenta duplicada",
-                    JOptionPane.WARNING_MESSAGE);
-
-            return;
-        }
-
-        // 5. Validar los demás campos obligatorios.
-        if (descripcion.isEmpty()
-                || nivelTexto.isEmpty()
-                || tipo.isEmpty()
-                || grupo.isEmpty()) {
+        // 3. Validar la descripción y el nivel.
+        if (descripcion.isEmpty() || nivelTexto.isEmpty()) {
 
             JOptionPane.showMessageDialog(this,
                     "Debe completar todos los campos obligatorios.",
@@ -1044,7 +1126,6 @@ private void crearCuenta() {
             return;
         }
 
-        // 6. Convertir el nivel a entero.
         int nivelCuenta;
 
         try {
@@ -1070,7 +1151,7 @@ private void crearCuenta() {
             return;
         }
 
-        // 7. Obtener y validar la cuenta padre.
+        // 4. Obtener y validar la cuenta padre.
         int cuentaPadre = obtenerNumeroCuentaPadre();
 
         if (cuentaPadre < 0) {
@@ -1083,277 +1164,217 @@ private void crearCuenta() {
             return;
         }
 
-        // Aplicar todas las reglas de validación de la cuenta padre.
-        if (!validarCuentaPadre(
-                numeroCuenta,
-                cuentaPadre,
-                nivelCuenta)) {
-
-            return;
-        }
-
-                // Actualizar la fecha y hora del formulario.
-        actualizarFechaHora();
-
-        // Obtener los valores que se mostrarán y guardarán.
-        String fecha = txtFechaCreacion.getText();
-        String hora = txtHoraCreacion.getText();
-
-        // 9. Crear el objeto con los datos de la cuenta.
-        CuentaContable nuevaCuenta = new CuentaContable(
-                numeroCuenta,
-                descripcion,
-                tipo,
-                nivelCuenta,
-                cuentaPadre,
-                grupo,
-                fecha,
-                hora,
-                0.0,       // Débito acumulado inicial.
-                0.0,       // Crédito acumulado inicial.
-                0.0,       // Balance inicial.
-                "ACTIVO"   // Estado inicial.
-        );
-
-        // 10. Guardar la cuenta en el archivo TXT.
-        boolean resultado = archivoCatalogo.agregarCuenta(nuevaCuenta);
-
-        if (resultado) {
-
-            JOptionPane.showMessageDialog(this,
-                    "La cuenta se registró correctamente.",
-                    "Cuenta creada",
-                    JOptionPane.INFORMATION_MESSAGE);
-
-            // Actualizar la tabla con los datos guardados.
-            cargarTablaCatalogo();
-
-            // Limpiar el formulario.
-            limpiarCampos();
-
-        } else {
-
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo registrar la cuenta. "
-                    + "Verifique que los datos sean válidos.",
-                    "Error al crear cuenta",
-                    JOptionPane.WARNING_MESSAGE);
-        }
-
-    } catch (IOException e) {
-
-        JOptionPane.showMessageDialog(this,
-                "Ocurrió un error al acceder al catálogo:\n"
-                + e.getMessage(),
-                "Error de archivo",
-                JOptionPane.ERROR_MESSAGE);
-    }
-}
-
-    
-    // =========================================================
-    // MODIFICAR UNA CUENTA EXISTENTE
-    // =========================================================
-
-    private void modificarCuenta() {
-
-    try {
-
-        // Obtener la cuenta seleccionada.
-        CuentaContable cuentaActual = obtenerCuentaSeleccionada();
-
-        if (cuentaActual == null) {
-
-            JOptionPane.showMessageDialog(this,
-                    "Seleccione una cuenta de la tabla para modificar.",
-                    "Ninguna cuenta seleccionada",
-                    JOptionPane.WARNING_MESSAGE);
-
-            return;
-        }
-
-        // No permitir modificar cuentas desactivadas.
-        if (!"ACTIVO".equalsIgnoreCase(cuentaActual.getEstado())) {
-
-            JOptionPane.showMessageDialog(this,
-                    "No se puede modificar una cuenta desactivada.",
-                    "Cuenta inactiva",
-                    JOptionPane.WARNING_MESSAGE);
-
-            return;
-        }
-
-        // Obtener los datos del formulario.
-        String descripcion = txtDescripcion.getText().trim();
-        String tipo = cmbTipoCuenta.getSelectedItem().toString();
-        String nivelTexto = txtNivelCuenta.getText().trim();
-        String grupo = cmbGrupoCuenta.getSelectedItem().toString();
-
-        // Validar campos obligatorios.
-        if (descripcion.isEmpty() || nivelTexto.isEmpty()) {
-
-            JOptionPane.showMessageDialog(this,
-                    "Complete los campos obligatorios.",
-                    "Datos incompletos",
-                    JOptionPane.WARNING_MESSAGE);
-
-            return;
-        }
-
-        int nivelCuenta;
-
-        try {
-            nivelCuenta = Integer.parseInt(nivelTexto);
-
-        } catch (NumberFormatException e) {
-
-            JOptionPane.showMessageDialog(this,
-                    "El nivel debe ser un número entero.",
-                    "Nivel incorrecto",
-                    JOptionPane.WARNING_MESSAGE);
-
-            return;
-        }
-
-        if (nivelCuenta <= 0) {
-
-            JOptionPane.showMessageDialog(this,
-                    "El nivel debe ser mayor que cero.",
-                    "Nivel incorrecto",
-                    JOptionPane.WARNING_MESSAGE);
-
-            return;
-        }
-
-        // Obtener el número de la cuenta seleccionada.
-        // El número no se modifica.
-        int numeroCuenta = cuentaActual.getNumeroCuenta();
-
-        // Obtener la cuenta padre seleccionada.
-        int cuentaPadre = obtenerNumeroCuentaPadre();
-
-        if (cuentaPadre < 0) {
-
-            JOptionPane.showMessageDialog(this,
-                    "Seleccione una cuenta padre válida.",
-                    "Cuenta padre incorrecta",
-                    JOptionPane.WARNING_MESSAGE);
-
-            return;
-        }
-
-        // Validar la relación con la cuenta padre.
         if (!validarCuentaPadre(
                 numeroCuenta, cuentaPadre, nivelCuenta)) {
 
             return;
         }
 
-        // Crear el objeto con los nuevos datos.
-        CuentaContable cuentaModificada = new CuentaContable(
-                numeroCuenta,
-                descripcion,
-                tipo,
-                nivelCuenta,
-                cuentaPadre,
-                grupo,
-                cuentaActual.getFechaCreacion(),
-                cuentaActual.getHoraCreacion(),
-                cuentaActual.getDebitoAcumulado(),
-                cuentaActual.getCreditoAcumulado(),
-                cuentaActual.getBalance(),
-                cuentaActual.getEstado()
-        );
+        // 5. Comprobar en el archivo si la cuenta ya existe.
+        CuentaContable existente =
+                archivoCatalogo.buscarCuenta(numeroCuenta);
 
-        // Solicitar la modificación al archivo.
-        boolean resultado = archivoCatalogo.modificarCuenta(
-                numeroCuenta, cuentaModificada);
+        if (existente != null) {
 
-        if (resultado) {
+            // ---------- MODIFICAR LA CUENTA EXISTENTE ----------
 
-            JOptionPane.showMessageDialog(this,
-                    "La cuenta se modificó correctamente.",
-                    "Modificación exitosa",
-                    JOptionPane.INFORMATION_MESSAGE);
+            CuentaContable cuentaModificada = new CuentaContable(
+                    numeroCuenta,
+                    descripcion,
+                    tipo,
+                    nivelCuenta,
+                    cuentaPadre,
+                    grupo,
+                    existente.getFechaCreacion(),
+                    existente.getHoraCreacion(),
+                    existente.getDebitoAcumulado(),
+                    existente.getCreditoAcumulado(),
+                    existente.getBalance(),
+                    existente.getEstado()
+            );
 
-            cargarTablaCatalogo();
-            limpiarCampos();
+            boolean resultado = archivoCatalogo.modificarCuenta(
+                    numeroCuenta, cuentaModificada);
+
+            if (resultado) {
+
+                // El programa espera aquí hasta que el usuario pulse Aceptar.
+                JOptionPane.showMessageDialog(this,
+                        "Los cambios se han realizado exitosamente.",
+                        "Cambios guardados",
+                        JOptionPane.INFORMATION_MESSAGE);
+
+                cargarTablaCatalogo();
+                limpiarCampos();
+
+            } else {
+
+                JOptionPane.showMessageDialog(this,
+                        "No se pudieron guardar los cambios. "
+                        + "Compruebe que la cuenta no tenga balance.",
+                        "Modificación no permitida",
+                        JOptionPane.WARNING_MESSAGE);
+            }
 
         } else {
 
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo modificar la cuenta. "
-                    + "Compruebe que no tenga balance.",
-                    "Modificación no permitida",
-                    JOptionPane.WARNING_MESSAGE);
+            // ---------- CREAR LA CUENTA NUEVA ----------
+
+            // Fecha y hora reales del momento de guardar.
+            actualizarFechaHora();
+
+            CuentaContable nuevaCuenta = new CuentaContable(
+                    numeroCuenta,
+                    descripcion,
+                    tipo,
+                    nivelCuenta,
+                    cuentaPadre,
+                    grupo,
+                    txtFechaCreacion.getText(),
+                    txtHoraCreacion.getText(),
+                    0.0,       // Débito acumulado inicial.
+                    0.0,       // Crédito acumulado inicial.
+                    0.0,       // Balance inicial.
+                    "ACTIVO"   // Estado inicial.
+            );
+
+            boolean resultado = archivoCatalogo.agregarCuenta(nuevaCuenta);
+
+            if (resultado) {
+
+                // El programa espera aquí hasta que el usuario pulse Aceptar.
+                JOptionPane.showMessageDialog(this,
+                        "Cuenta creada exitosamente.",
+                        "Cuenta creada",
+                        JOptionPane.INFORMATION_MESSAGE);
+
+                cargarTablaCatalogo();
+                limpiarCampos();
+
+            } else {
+
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo registrar la cuenta. "
+                        + "Verifique que los datos sean válidos.",
+                        "Error al crear cuenta",
+                        JOptionPane.WARNING_MESSAGE);
+            }
         }
 
     } catch (IOException e) {
 
         JOptionPane.showMessageDialog(this,
-                "Ocurrió un error al modificar la cuenta:\n"
+                "Ocurrió un error al guardar la cuenta:\n"
                 + e.getMessage(),
                 "Error de archivo",
                 JOptionPane.ERROR_MESSAGE);
     }
 }
-    
-    // =========================================================
-    // DESACTIVAR UNA CUENTA
-    // =========================================================
 
-    private void desactivarCuenta() {
+// =========================================================
+// ELIMINAR UNA CUENTA
+// =========================================================
+
+private void eliminarCuenta() {
 
     try {
 
-        // Obtener la cuenta seleccionada.
-        CuentaContable cuenta = obtenerCuentaSeleccionada();
+        // 1. Obtener el número de cuenta escrito o seleccionado.
+        String numeroTexto = txtNumeroCuenta.getText().trim();
 
-        if (cuenta == null) {
+        if (numeroTexto.isEmpty()) {
 
             JOptionPane.showMessageDialog(this,
-                    "Seleccione una cuenta de la tabla para desactivarla.",
-                    "Ninguna cuenta seleccionada",
+                    "Escriba o seleccione el número de la cuenta que desea eliminar.",
+                    "Ninguna cuenta indicada",
                     JOptionPane.WARNING_MESSAGE);
 
             return;
         }
 
-        // Comprobar si ya está desactivada.
-        if ("INACTIVO".equalsIgnoreCase(cuenta.getEstado())) {
+        int numeroCuenta;
+
+        try {
+            numeroCuenta = Integer.parseInt(numeroTexto);
+
+        } catch (NumberFormatException e) {
 
             JOptionPane.showMessageDialog(this,
-                    "Esta cuenta ya se encuentra desactivada.",
-                    "Cuenta inactiva",
-                    JOptionPane.INFORMATION_MESSAGE);
+                    "El número de cuenta debe ser un número entero.",
+                    "Dato incorrecto",
+                    JOptionPane.WARNING_MESSAGE);
 
             return;
         }
 
-        // Pedir confirmación antes de desactivar.
+        // 2. Verificar que la cuenta exista en el archivo.
+        CuentaContable cuenta = archivoCatalogo.buscarCuenta(numeroCuenta);
+
+        if (cuenta == null) {
+
+            JOptionPane.showMessageDialog(this,
+                    "La cuenta " + numeroCuenta + " no existe.",
+                    "Cuenta no encontrada",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // 3. No eliminar cuentas con movimientos o balance.
+        if (Math.abs(cuenta.getDebitoAcumulado()) > 0.000001
+                || Math.abs(cuenta.getCreditoAcumulado()) > 0.000001
+                || Math.abs(cuenta.getBalance()) > 0.000001) {
+
+            JOptionPane.showMessageDialog(this,
+                    "No se puede eliminar una cuenta que tiene movimientos o balance.",
+                    "Eliminación no permitida",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // 4. No eliminar cuentas que tengan cuentas hijas.
+        for (CuentaContable c : archivoCatalogo.cargarCuentas()) {
+
+            if (c.getCuentaPadre() == numeroCuenta) {
+
+                JOptionPane.showMessageDialog(this,
+                        "No se puede eliminar la cuenta porque tiene cuentas hijas "
+                        + "(por ejemplo, la cuenta " + c.getNumeroCuenta() + ").\n"
+                        + "Elimine primero esas cuentas.",
+                        "Eliminación no permitida",
+                        JOptionPane.WARNING_MESSAGE);
+
+                return;
+            }
+        }
+
+        // 5. Pedir confirmación.
         int confirmacion = JOptionPane.showConfirmDialog(
                 this,
-                "¿Está seguro de que desea desactivar la cuenta "
+                "¿Está seguro de que desea eliminar la cuenta "
                 + cuenta.getNumeroCuenta() + " - "
-                + cuenta.getDescripcion() + "?",
-                "Confirmar desactivación",
+                + cuenta.getDescripcion() + "?\n"
+                + "Esta acción no se puede deshacer.",
+                "Confirmar eliminación",
                 JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
+                JOptionPane.WARNING_MESSAGE
         );
 
         if (confirmacion != JOptionPane.YES_OPTION) {
             return;
         }
 
-        // Cambiar el estado en el archivo TXT.
-        boolean resultado = archivoCatalogo.desactivarCuenta(
-                cuenta.getNumeroCuenta());
+        // 6. Guardar una copia de seguridad y eliminar la cuenta.
+        archivoCatalogo.crearRespaldo();
+
+        boolean resultado = archivoCatalogo.eliminarCuenta(numeroCuenta);
 
         if (resultado) {
 
             JOptionPane.showMessageDialog(this,
-                    "La cuenta fue desactivada correctamente.",
-                    "Desactivación exitosa",
+                    "La cuenta fue eliminada exitosamente.",
+                    "Cuenta eliminada",
                     JOptionPane.INFORMATION_MESSAGE);
 
             cargarTablaCatalogo();
@@ -1362,7 +1383,7 @@ private void crearCuenta() {
         } else {
 
             JOptionPane.showMessageDialog(this,
-                    "No se pudo desactivar la cuenta.",
+                    "No se pudo eliminar la cuenta.",
                     "Error",
                     JOptionPane.WARNING_MESSAGE);
         }
@@ -1370,7 +1391,7 @@ private void crearCuenta() {
     } catch (IOException e) {
 
         JOptionPane.showMessageDialog(this,
-                "Ocurrió un error al desactivar la cuenta:\n"
+                "Ocurrió un error al eliminar la cuenta:\n"
                 + e.getMessage(),
                 "Error de archivo",
                 JOptionPane.ERROR_MESSAGE);
@@ -1383,6 +1404,7 @@ private void crearCuenta() {
 
     private void limpiarCampos() {
 
+    // Al vaciar el número, el formulario sale del modo actual.
     txtNumeroCuenta.setText("");
     txtDescripcion.setText("");
 
@@ -1390,9 +1412,10 @@ private void crearCuenta() {
 
     txtNivelCuenta.setText("1");
 
-    cmbCuentaPadre.setSelectedIndex(0);
+    // Restaura la lista completa de cuentas padre.
+    actualizarComboCuentasPadre(0, 0);
 
-    cmbGrupoCuenta.setSelectedItem("Activo");
+    cmbGrupoCuenta.setSelectedIndex(0);
 
     // Actualizar fecha y hora.
     actualizarFechaHora();
@@ -1402,10 +1425,14 @@ private void crearCuenta() {
     txtCreditoAcum.setText("0.00");
     txtBalanceCuenta.setText("0.00");
 
+    cuentaEnEdicion = null;
+    mostrarModo(" ", COLOR_TEXTO);
+
     // Quitar cualquier selección de la tabla.
     tblCatalogoCuentas.clearSelection();
+
+    txtNumeroCuenta.requestFocusInWindow();
 }
-    
      // =========================================================
     // ACTUALIZAR FECHA Y HORA DEL SISTEMA
    // =========================================================
@@ -1433,51 +1460,40 @@ private void crearCuenta() {
     //  SECCIÓN: BOTONES DE ACCIÓN
     // =====================================================================
     private void construirBotones() {
-        pnlBotones = new JPanel(new BorderLayout());
-        pnlBotones.setOpaque(false);
-        pnlBotones.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+    pnlBotones = new JPanel(new BorderLayout());
+    pnlBotones.setOpaque(false);
+    pnlBotones.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
 
-        pnlBotonesAccion = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
-        pnlBotonesAccion.setOpaque(false);
+    pnlBotonesAccion = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
+    pnlBotonesAccion.setOpaque(false);
 
-        btnCrear      = new JButton("Crear");
-        btnModificar  = new JButton("Modificar");
-        btnDesactivar = new JButton("Desactivar");
-        btnLimpiar    = new JButton("Limpiar");
-        btnSalir      = new JButton("Salir");
-        
-        // Conecta el botón Crear con el método que registra una cuenta.
-        btnCrear.addActionListener(e -> crearCuenta());
+    btnGuardar = new JButton("Guardar");
+    btnEliminar = new JButton("Eliminar");
+    btnEliminar.addActionListener(e -> eliminarCuenta());
+    estilizarBoton(btnEliminar, "papelera", 170, 50);
+    btnLimpiar = new JButton("Limpiar");
+    btnSalir   = new JButton("Salir");
 
-        // Conecta el botón Modificar con el método que modifica una cuenta.
-        btnModificar.addActionListener(e -> modificarCuenta());
+    btnGuardar.addActionListener(e -> guardarCuenta());
+    btnLimpiar.addActionListener(e -> limpiarCampos());
 
-        // Conecta el botón Desactivar con el método que desactiva una cuenta.
-        btnDesactivar.addActionListener(e -> desactivarCuenta());
+    estilizarBoton(btnGuardar, "guardar", 170, 50);
+    estilizarBoton(btnLimpiar, "limpiar", 170, 50);
+    estilizarBoton(btnSalir,   "salir",   150, 50);
 
-        // Conecta el botón Limpiar con el método que limpia los campos.
-        btnLimpiar.addActionListener(e -> limpiarCampos());
+    btnSalir.addActionListener(e -> {
+        if (accionSalir != null) {
+            accionSalir.run();
+        }
+    });
 
-        estilizarBoton(btnCrear,      "mas",        170, 50);
-        estilizarBoton(btnModificar,  "lapiz",      170, 50);
-        estilizarBoton(btnDesactivar, "desactivar", 170, 50);
-        estilizarBoton(btnLimpiar,    "limpiar",    170, 50);
-        estilizarBoton(btnSalir,      "salir",      150, 50);
+    pnlBotonesAccion.add(btnGuardar);
+    pnlBotonesAccion.add(btnEliminar);   // <- nuevo
+    pnlBotonesAccion.add(btnLimpiar);
 
-        btnSalir.addActionListener(e -> {
-            if (accionSalir != null) {
-                accionSalir.run();
-            }
-        });
-        
-        pnlBotonesAccion.add(btnCrear);
-        pnlBotonesAccion.add(btnModificar);
-        pnlBotonesAccion.add(btnDesactivar);
-        pnlBotonesAccion.add(btnLimpiar);
-
-        pnlBotones.add(pnlBotonesAccion, BorderLayout.WEST);
-        pnlBotones.add(btnSalir, BorderLayout.EAST);
-    }
+    pnlBotones.add(pnlBotonesAccion, BorderLayout.WEST);
+    pnlBotones.add(btnSalir, BorderLayout.EAST);
+}
 
     //  MÉTODOS AUXILIARES DE ESTILO
 
@@ -1713,25 +1729,6 @@ private void filtrarCuentas() {
                 g.draw(new Line2D.Double(19.5, 13, 15.5, 13.7));
                 break;
             }
-            case "mas": {
-                g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g.draw(new Line2D.Double(12, 4, 12, 20));
-                g.draw(new Line2D.Double(4, 12, 20, 12));
-                break;
-            }
-            case "lapiz": {
-                Path2D.Double p = new Path2D.Double();
-                p.moveTo(4, 20); p.lineTo(5, 15); p.lineTo(16, 4); p.lineTo(20, 8);
-                p.lineTo(9, 19); p.closePath();
-                g.fill(p);
-                break;
-            }
-            case "desactivar": {
-                g.fill(new Ellipse2D.Double(3, 3, 18, 18));
-                g.setComposite(AlphaComposite.Clear);
-                g.fill(new Rectangle2D.Double(7, 10.8, 10, 2.4));
-                break;
-            }
             case "limpiar": {
                 g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g.draw(new Arc2D.Double(4, 4, 16, 16, 60, 270, Arc2D.OPEN));
@@ -1772,6 +1769,32 @@ private void filtrarCuentas() {
                 g.draw(new Line2D.Double(12, 12, 15, 14));
                 break;
             }
+            case "guardar": {
+                Path2D.Double disco = new Path2D.Double();
+                disco.moveTo(4, 4); disco.lineTo(17, 4); disco.lineTo(20, 7);
+                disco.lineTo(20, 20); disco.lineTo(4, 20);
+                disco.closePath();
+                g.draw(disco);
+                g.draw(new Rectangle2D.Double(8, 4, 7, 5));
+                g.draw(new Rectangle2D.Double(7, 13, 10, 7));
+                break;
+            }
+            case "papelera": {
+                g.draw(new Line2D.Double(4, 7, 20, 7));          // tapa
+
+                Path2D.Double asa = new Path2D.Double();         // asa de la tapa
+                asa.moveTo(9, 7); asa.lineTo(9, 4); asa.lineTo(15, 4); asa.lineTo(15, 7);
+                g.draw(asa);
+
+                Path2D.Double cuerpo = new Path2D.Double();      // cuerpo del bote
+                cuerpo.moveTo(6, 7); cuerpo.lineTo(7, 20);
+                cuerpo.lineTo(17, 20); cuerpo.lineTo(18, 7);
+                g.draw(cuerpo);
+
+                g.draw(new Line2D.Double(10, 11, 10, 16));       // rayas interiores
+                g.draw(new Line2D.Double(14, 11, 14, 16));
+                break;
+}
             default:
                 break;
         }

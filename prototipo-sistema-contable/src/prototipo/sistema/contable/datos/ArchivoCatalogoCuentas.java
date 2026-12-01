@@ -384,6 +384,32 @@ public class ArchivoCatalogoCuentas {
 
         return false;
     }
+    
+    // =========================================================
+    // ELIMINAR UNA CUENTA
+    // =========================================================
+
+    // Borra definitivamente una cuenta del archivo.
+    // Devuelve false si la cuenta no existe.
+    public boolean eliminarCuenta(int numeroCuenta)
+            throws IOException {
+
+        ArrayList<CuentaContable> cuentas = cargarCuentas();
+
+        CuentaContable cuenta =
+                buscarCuentaEnLista(cuentas, numeroCuenta);
+
+        // Verificar que la cuenta exista.
+        if (cuenta == null) {
+            return false;
+        }
+
+        cuentas.remove(cuenta);
+
+        guardarCuentas(cuentas);
+
+        return true;
+    }
 
     // =========================================================
     // 9. VALIDAR LOS DATOS OBLIGATORIOS
