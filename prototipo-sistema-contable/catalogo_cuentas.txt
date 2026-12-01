@@ -45,7 +45,7 @@
 12043;Instrumental Odontológico;General;4;1204;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 12044;Maquinaria y Equipos;General;4;1204;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 12045;Otros Activos Depreciables;Detalle;4;1204;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-12046;Deprec. Acumulada Activo Cateroría III;Detalle;4;1204;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+12046;Deprec. Acumulada Activo Categoría III;Detalle;4;1204;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 13;Pagos Anticipados;General;2;1;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 1301;Impuestos Anticipados;General;3;13;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 13011;ITBIS Avanzado en Compras;Detalle;4;1301;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
@@ -57,7 +57,7 @@
 1404;Amortización Organiz. y Const. de Cía.;Detalle;3;14;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 1405;Estudio y Evaluación de Proyectos;Detalle;3;14;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 1406;Amortización Estudio y Eval. de Proyecto;Detalle;3;14;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-1407;Licencia de Softwere;Detalle;3;14;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+1407;Licencia de Software;Detalle;3;14;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 1408;Depósitos y Fianzas;Detalle;3;14;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 2;Pasivos;General;1;0;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 21;Pasivos a Corto Plazo;General;2;2;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
@@ -179,9 +179,9 @@
 52122;Insumos Odontológico;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 53;Gastos Financieros;General;2;5;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 5301;Cargos Bancarios (0.15% Banco Central);Detalle;3;53;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-5302;Intereses y Comisión Sobre Préstamos Bancaarios;Detalle;3;53;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+5302;Intereses y Comisión Sobre Préstamos Bancarios;Detalle;3;53;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 5303;Cargos y Comisiones Bancarias;Detalle;3;53;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 54;Impuestos Sobre la Utilidades;General;2;5;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-5401;Impuetos Sobre la Renta;Detalle;3;54;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+5401;Impuestos Sobre la Renta;Detalle;3;54;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 5402;Diferencia;Detalle;3;53;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-1199;Cuenta de prueba;Detalle;3;11;Activo;29/11/2026;08:01 PM;0.0;0.0;0.0;ACTIVO
+

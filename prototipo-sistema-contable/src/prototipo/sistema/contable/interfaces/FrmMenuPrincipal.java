@@ -36,6 +36,10 @@ public FrmMenuPrincipal(Usuario usuario) {
     estilizarSubmenu(menuConsultas);
 
     this.usuarioActual = usuario;
+    // Mostrar la opción del catálogo únicamente a los administradores.
+    itemCatalogoMantenimiento.setVisible(
+    "Administrador".equalsIgnoreCase(usuarioActual.getTipoUsuario())
+    );
     ajustarPanelInicio();
     configurarPantallaInicio();
 
@@ -935,13 +939,28 @@ private void mostrarInicio() {
 
  private void abrirCatalogoCuentas() {
 
-            FrmCatalogoCuentasPanel panelCatalogo = new FrmCatalogoCuentasPanel();
-            panelCatalogo.setAccionSalir(this::mostrarInicio);
+    // Verificar los permisos del usuario actual.
+    if (usuarioActual == null
+            || !"Administrador".equalsIgnoreCase(usuarioActual.getTipoUsuario())) {
 
-            mostrarEnContenido(panelCatalogo);
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No tienes permisos para acceder al catálogo de cuentas.",
+                "Acceso denegado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+        );
 
-            seleccionarBotonMenu(btnMantenimientos);
-            seleccionarBoton(btnMantenimientos);
+        return;
+    }
+
+    // Abrir el catálogo si el usuario es administrador.
+    FrmCatalogoCuentasPanel panelCatalogo = new FrmCatalogoCuentasPanel();
+    panelCatalogo.setAccionSalir(this::mostrarInicio);
+
+    mostrarEnContenido(panelCatalogo);
+
+    seleccionarBotonMenu(btnMantenimientos);
+    seleccionarBoton(btnMantenimientos);
 }
 
 private void seleccionarBoton(javax.swing.JButton seleccionado) {
@@ -1571,7 +1590,7 @@ private void posicionarPanelUsuario() {
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(1, 1, 1)
                 .addComponent(pnlCaracteristicas, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(223, Short.MAX_VALUE))
+                .addContainerGap(227, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout pnlContenidoLayout = new javax.swing.GroupLayout(pnlContenido);

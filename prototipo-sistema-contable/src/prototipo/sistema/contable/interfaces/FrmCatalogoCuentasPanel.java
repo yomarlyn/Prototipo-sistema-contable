@@ -806,7 +806,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
      // VALIDAR LA CUENTA PADRE
     // =========================================================
 
-    private boolean validarCuentaPadre(
+private boolean validarCuentaPadre(
         int numeroCuenta,
         int cuentaPadre,
         int nivelCuenta) throws IOException {
@@ -827,9 +827,28 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         return false;
     }
 
+    // Convertir los números de cuenta a texto.
+    String numeroHija = String.valueOf(numeroCuenta);
+    String numeroPadre = String.valueOf(cuentaPadre);
+
+    // Comprobar que el número del padre sea el prefijo
+    // correspondiente de la cuenta hija.
+    if (!numeroHija.startsWith(numeroPadre)
+            || numeroPadre.length() >= numeroHija.length()) {
+
+        JOptionPane.showMessageDialog(this,
+                "La cuenta padre seleccionada no corresponde "
+                + "a la estructura de esta cuenta.",
+                "Cuenta padre incorrecta",
+                JOptionPane.WARNING_MESSAGE);
+
+        return false;
+    }
+
     // Buscar la cuenta padre en el archivo.
     CuentaContable padre = archivoCatalogo.buscarCuenta(cuentaPadre);
 
+    // Comprobar que exista y esté activa.
     if (padre == null
             || !"ACTIVO".equalsIgnoreCase(padre.getEstado())) {
 
@@ -841,7 +860,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         return false;
     }
 
-    // La cuenta padre debe ser General.
+    // La cuenta padre debe ser de tipo General.
     if (!"General".equalsIgnoreCase(padre.getTipoCuenta())) {
 
         JOptionPane.showMessageDialog(this,
@@ -852,13 +871,14 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         return false;
     }
 
-    // El nivel del padre debe ser menor.
-    if (padre.getNivelCuenta() >= nivelCuenta) {
+    // El nivel del padre debe ser inmediatamente anterior
+    // al nivel de la cuenta hija.
+    if (padre.getNivelCuenta() != nivelCuenta - 1) {
 
         JOptionPane.showMessageDialog(this,
-                "El nivel de la cuenta padre debe ser menor "
-                + "que el nivel de la cuenta hija.",
-                "Nivel incorrecto",
+                "La cuenta padre debe pertenecer al nivel "
+                + "inmediatamente anterior de la cuenta hija.",
+                "Nivel de cuenta incorrecto",
                 JOptionPane.WARNING_MESSAGE);
 
         return false;
@@ -866,7 +886,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
 
     return true;
 }
-    
+
     // =========================================================
     // CARGAR LAS CUENTAS DESDE EL ARCHIVO TXT
     // =========================================================
@@ -938,11 +958,12 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     }
 }
 
-      // =========================================================
-     // CREAR UNA NUEVA CUENTA
-    // =========================================================
+    
+// =========================================================
+// CREAR UNA NUEVA CUENTA
+// =========================================================
 
-    private void crearCuenta() {
+private void crearCuenta() {
 
     try {
 
@@ -953,9 +974,59 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         String nivelTexto = txtNivelCuenta.getText().trim();
         String grupo = cmbGrupoCuenta.getSelectedItem().toString();
 
-        // 2. Validar los campos obligatorios.
-        if (numeroTexto.isEmpty()
-                || descripcion.isEmpty()
+        // 2. Comprobar que se haya escrito el número de cuenta.
+        if (numeroTexto.isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Debe introducir el número de cuenta.",
+                    "Dato incompleto",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // 3. Convertir el número de cuenta a entero.
+        int numeroCuenta;
+
+        try {
+            numeroCuenta = Integer.parseInt(numeroTexto);
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "El número de cuenta debe ser un número entero.",
+                    "Dato incorrecto",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        if (numeroCuenta <= 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "El número de cuenta debe ser mayor que cero.",
+                    "Dato incorrecto",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // 4. Comprobar si la cuenta ya existe en el archivo.
+        CuentaContable cuentaExistente =
+                archivoCatalogo.buscarCuenta(numeroCuenta);
+
+        if (cuentaExistente != null) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Esta cuenta ya existe.",
+                    "Cuenta duplicada",
+                    JOptionPane.WARNING_MESSAGE);
+
+            return;
+        }
+
+        // 5. Validar los demás campos obligatorios.
+        if (descripcion.isEmpty()
                 || nivelTexto.isEmpty()
                 || tipo.isEmpty()
                 || grupo.isEmpty()) {
@@ -968,35 +1039,33 @@ public class FrmCatalogoCuentasPanel extends JPanel {
             return;
         }
 
-        // 3. Convertir número y nivel a valores enteros.
-        int numeroCuenta;
+        // 6. Convertir el nivel a entero.
         int nivelCuenta;
 
         try {
-            numeroCuenta = Integer.parseInt(numeroTexto);
             nivelCuenta = Integer.parseInt(nivelTexto);
 
         } catch (NumberFormatException e) {
 
             JOptionPane.showMessageDialog(this,
-                    "El número de cuenta y el nivel deben ser números enteros.",
-                    "Datos incorrectos",
+                    "El nivel debe ser un número entero.",
+                    "Dato incorrecto",
                     JOptionPane.WARNING_MESSAGE);
 
             return;
         }
 
-        if (numeroCuenta <= 0 || nivelCuenta <= 0) {
+        if (nivelCuenta <= 0) {
 
             JOptionPane.showMessageDialog(this,
-                    "El número de cuenta y el nivel deben ser mayores que cero.",
-                    "Datos incorrectos",
+                    "El nivel debe ser mayor que cero.",
+                    "Dato incorrecto",
                     JOptionPane.WARNING_MESSAGE);
 
             return;
         }
 
-        // 4. Obtener y validar la cuenta padre.
+        // 7. Obtener y validar la cuenta padre.
         int cuentaPadre = obtenerNumeroCuentaPadre();
 
         if (cuentaPadre < 0) {
@@ -1009,55 +1078,16 @@ public class FrmCatalogoCuentasPanel extends JPanel {
             return;
         }
 
-        if (cuentaPadre != 0) {
+        // Aplicar todas las reglas de validación de la cuenta padre.
+        if (!validarCuentaPadre(
+                numeroCuenta,
+                cuentaPadre,
+                nivelCuenta)) {
 
-            // Buscar la cuenta padre en el archivo.
-            CuentaContable padre = null;
-
-            for (CuentaContable cuenta : archivoCatalogo.cargarCuentas()) {
-
-                if (cuenta.getNumeroCuenta() == cuentaPadre) {
-                    padre = cuenta;
-                    break;
-                }
-            }
-
-            if (padre == null
-                    || !"ACTIVO".equalsIgnoreCase(padre.getEstado())) {
-
-                JOptionPane.showMessageDialog(this,
-                        "La cuenta padre no existe o está desactivada.",
-                        "Cuenta padre incorrecta",
-                        JOptionPane.WARNING_MESSAGE);
-
-                return;
-            }
-
-            // La cuenta padre debe ser General.
-            if (!"General".equalsIgnoreCase(padre.getTipoCuenta())) {
-
-                JOptionPane.showMessageDialog(this,
-                        "La cuenta padre debe ser de tipo General.",
-                        "Cuenta padre incorrecta",
-                        JOptionPane.WARNING_MESSAGE);
-
-                return;
-            }
-
-            // El nivel del padre debe ser menor.
-            if (padre.getNivelCuenta() >= nivelCuenta) {
-
-                JOptionPane.showMessageDialog(this,
-                        "El nivel de la cuenta padre debe ser menor "
-                        + "que el nivel de la cuenta nueva.",
-                        "Nivel incorrecto",
-                        JOptionPane.WARNING_MESSAGE);
-
-                return;
-            }
+            return;
         }
 
-        // 5. Obtener la fecha y hora reales del sistema.
+        // 8. Obtener la fecha y hora reales del sistema.
         DateTimeFormatter formatoFecha =
                 DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -1067,7 +1097,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
         String fecha = LocalDate.now().format(formatoFecha);
         String hora = LocalTime.now().format(formatoHora);
 
-        // 6. Crear el objeto con los datos de la cuenta.
+        // 9. Crear el objeto con los datos de la cuenta.
         CuentaContable nuevaCuenta = new CuentaContable(
                 numeroCuenta,
                 descripcion,
@@ -1083,7 +1113,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
                 "ACTIVO"   // Estado inicial.
         );
 
-        // 7. Guardar la cuenta en el archivo TXT.
+        // 10. Guardar la cuenta en el archivo TXT.
         boolean resultado = archivoCatalogo.agregarCuenta(nuevaCuenta);
 
         if (resultado) {
@@ -1103,8 +1133,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
 
             JOptionPane.showMessageDialog(this,
                     "No se pudo registrar la cuenta. "
-                    + "Verifique que el número no exista "
-                    + "y que los datos sean válidos.",
+                    + "Verifique que los datos sean válidos.",
                     "Error al crear cuenta",
                     JOptionPane.WARNING_MESSAGE);
         }
@@ -1118,6 +1147,7 @@ public class FrmCatalogoCuentasPanel extends JPanel {
                 JOptionPane.ERROR_MESSAGE);
     }
 }
+
     
     // =========================================================
     // MODIFICAR UNA CUENTA EXISTENTE
