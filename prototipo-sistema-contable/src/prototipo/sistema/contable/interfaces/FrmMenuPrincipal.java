@@ -16,6 +16,8 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import prototipo.sistema.contable.interfaces.FrmTransacciones;
+import java.awt.BorderLayout;
 
 /**
  *
@@ -29,6 +31,10 @@ public class FrmMenuPrincipal extends javax.swing.JFrame {
 
 public FrmMenuPrincipal(Usuario usuario) {
     initComponents();
+    
+    itemTransacciones.addActionListener(e -> {
+        itemTransaccionesActionPerformed(e);
+    });
 
     estilizarSubmenu(menuMantenimientos);
     estilizarSubmenu(menuMovimiento);
@@ -262,6 +268,7 @@ public FrmMenuPrincipal(Usuario usuario) {
         menuMovimiento.show(
             btnMovimientos, 0, btnMovimientos.getHeight()
         );
+        
     });
 
     btnProcesos.addActionListener(e -> {
@@ -1645,6 +1652,19 @@ private void posicionarPanelUsuario() {
     }//GEN-LAST:event_itemUsuarioActionPerformed
 // fin itemUsuarioActionPerformed
    
+    private void itemTransaccionesActionPerformed(java.awt.event.ActionEvent evt) {
+
+    // Crear el panel de transacciones
+    FrmTransacciones transacciones = new FrmTransacciones();
+
+    // Mostrarlo dentro del área de contenido
+    mostrarEnContenido(transacciones);
+
+    // Mantener seleccionado el botón Movimientos
+    seleccionarBotonMenu(btnMovimientos);
+    seleccionarBoton(btnMovimientos);
+}
+    
 
     
     /**

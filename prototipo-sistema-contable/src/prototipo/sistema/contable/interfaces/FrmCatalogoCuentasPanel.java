@@ -161,6 +161,30 @@ public class FrmCatalogoCuentasPanel extends JPanel {
             {65, "Impuesto sobre la Renta", "General", 2, 6},
             {6501, "Gasto de Impuesto sobre la Renta", "Detalle", 3, 65}
     };
+    
+    // =====================================================
+    // OBTENER CUENTAS CONTABLES DE TIPO DETALLE
+    // =====================================================
+
+    public static java.util.List<String> obtenerCuentasDetalle() {
+
+        java.util.List<String> cuentas = new java.util.ArrayList<>();
+
+        for (Object[] cuenta : CATALOGO_BASE) {
+
+            String tipo = cuenta[2].toString();
+
+            if (tipo.equalsIgnoreCase("Detalle")) {
+
+                String codigo = cuenta[0].toString();
+                String nombre = cuenta[1].toString();
+
+                cuentas.add(codigo + " - " + nombre);
+            }
+        }
+
+        return cuentas;
+}
 
     private static final String[] GRUPOS = {
             "Activo", "Pasivo", "Capital", "Ingresos", "Costos", "Gastos"};
