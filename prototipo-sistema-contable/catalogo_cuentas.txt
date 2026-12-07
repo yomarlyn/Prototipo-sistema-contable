@@ -184,4 +184,3 @@
 54;Impuestos Sobre la Utilidades;General;2;5;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 5401;Impuestos Sobre la Renta;Detalle;3;54;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 5402;Diferencia;Detalle;3;53;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-
