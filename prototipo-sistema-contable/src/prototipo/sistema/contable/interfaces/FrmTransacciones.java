@@ -1,4 +1,5 @@
 
+
 package prototipo.sistema.contable.interfaces;
 
 import java.awt.BorderLayout;
@@ -12,7 +13,11 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
-
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import java.util.regex.Pattern;
 
 import javax.swing.BorderFactory;
@@ -21,6 +26,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
@@ -36,10 +42,14 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import javax.swing.RowFilter;
 
+import prototipo.sistema.contable.datos.ArchivoTransacciones;
+import prototipo.sistema.contable.modelo.CabeceraTransaccion;
+import prototipo.sistema.contable.modelo.DetalleTransaccion;
+
 public class FrmTransacciones extends JPanel {
 
     // =====================================================
-    // COLORES DEL SISTEMA CONSULT
+    // COLORES DEL SISTEMA
     // =====================================================
 
     private final Color FONDO = new Color(245, 241, 234);
@@ -50,7 +60,7 @@ public class FrmTransacciones extends JPanel {
     private final Color BORDE = new Color(215, 207, 210);
 
     // =====================================================
-    // PANELES Y COMPONENTES PRINCIPALES
+    // COMPONENTES PRINCIPALES
     // =====================================================
 
     private JPanel pnlPrincipal;
@@ -59,13 +69,50 @@ public class FrmTransacciones extends JPanel {
     private JPanel pnlRegistro;
     private JPanel pnlDetalleCabecera;
 
+    private JSplitPane splitPrincipal;
+
+    // =====================================================
+    // CAMPOS DE LA CABECERA
+    // =====================================================
+
+    private JTextField txtNumeroDoc;
+    private JComboBox<String> cmbTipoDoc;
+    private JTextField txtDescripcion;
+    private JTextField txtFecha;
+    private JTextField txtHora;
+    private JTextField txtMonto;
+
+    // =====================================================
+    // CAMPOS DE LOS MOVIMIENTOS
+    // =====================================================
+
+    private JComboBox<String> cmbCuenta;
+    private JTextField txtDebito;
+    private JTextField txtCredito;
+    private JTextField txtComentario;
+    private JButton btnAgregar;
+
+    private JTable tablaMovimientos;
+    private DefaultTableModel modeloDetalles;
+
+    // =====================================================
+    // LISTADO DE TRANSACCIONES
+    // =====================================================
+
     private JTable tablaTransacciones;
     private JTextField txtBuscar;
 
     private DefaultTableModel modeloTransacciones;
     private TableRowSorter<DefaultTableModel> ordenadorTransacciones;
 
-    private JSplitPane splitPrincipal;
+    // =====================================================
+    // DATOS TEMPORALES DE LA TRANSACCIÓN ACTUAL
+    // =====================================================
+
+    private List<DetalleTransaccion> detallesActuales =
+            new ArrayList<>();
+
+    private int secuenciaActual = 1;
 
     // =====================================================
     // CONSTRUCTOR
@@ -74,10 +121,11 @@ public class FrmTransacciones extends JPanel {
     public FrmTransacciones() {
         configurarPanel();
         inicializarComponentes();
+        establecerFechaYHora();
     }
 
     // =====================================================
-    // CONFIGURACIÓN DEL PANEL PRINCIPAL
+    // CONFIGURACIÓN DEL PANEL
     // =====================================================
 
     private void configurarPanel() {
@@ -88,7 +136,7 @@ public class FrmTransacciones extends JPanel {
     }
 
     // =====================================================
-    // INICIALIZACIÓN DE COMPONENTES
+    // INICIALIZAR COMPONENTES
     // =====================================================
 
     private void inicializarComponentes() {
@@ -116,11 +164,9 @@ public class FrmTransacciones extends JPanel {
         JScrollPane scrollPrincipal = new JScrollPane(pnlPrincipal);
 
         scrollPrincipal.setBorder(null);
-
         scrollPrincipal.setHorizontalScrollBarPolicy(
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
         );
-
         scrollPrincipal.setVerticalScrollBarPolicy(
                 JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
         );
@@ -140,34 +186,29 @@ public class FrmTransacciones extends JPanel {
         panel.setBorder(new EmptyBorder(5, 5, 5, 5));
         panel.setMinimumSize(new Dimension(260, 400));
 
-        JLabel lblTitulo = crearTitulo("Transacciones Realizadas");
-
-        panel.add(lblTitulo, BorderLayout.NORTH);
+        panel.add(
+                crearTitulo("Transacciones Realizadas"),
+                BorderLayout.NORTH
+        );
 
         JPanel contenido = new JPanel(new BorderLayout(0, 10));
         contenido.setBackground(FONDO);
 
-        // BUSCADOR
-
+        // Buscador.
         JPanel pnlBusqueda = new JPanel(new BorderLayout(6, 0));
         pnlBusqueda.setBackground(FONDO);
 
         txtBuscar = new JTextField();
-
         txtBuscar.setToolTipText(
-                "Buscar por documento, tipo, descripción, fecha o estatus"
+                "Buscar por documento, tipo, descripción o fecha"
         );
-
         txtBuscar.setFont(new Font("SansSerif", Font.PLAIN, 13));
         txtBuscar.setPreferredSize(new Dimension(100, 35));
 
         JButton btnFiltrar = crearBoton("Filtrar");
-
         btnFiltrar.setPreferredSize(new Dimension(90, 35));
-        btnFiltrar.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         btnFiltrar.addActionListener(e -> filtrarTransacciones());
-
         txtBuscar.addActionListener(e -> filtrarTransacciones());
 
         pnlBusqueda.add(txtBuscar, BorderLayout.CENTER);
@@ -175,20 +216,17 @@ public class FrmTransacciones extends JPanel {
 
         contenido.add(pnlBusqueda, BorderLayout.NORTH);
 
-        // TABLA DE TRANSACCIONES
-
+        // Tabla principal.
         String[] columnas = {
             "N° Doc",
             "Tipo de transacción",
             "Descripción",
-            "Fecha de realización",
+            "Fecha",
             "Monto",
             "Estatus"
         };
 
-        Object[][] datos = {};
-
-        tablaTransacciones = crearTabla(columnas, datos);
+        tablaTransacciones = crearTabla(columnas, new Object[][]{});
 
         modeloTransacciones =
                 (DefaultTableModel) tablaTransacciones.getModel();
@@ -199,29 +237,17 @@ public class FrmTransacciones extends JPanel {
         tablaTransacciones.setRowSorter(ordenadorTransacciones);
 
         JScrollPane scrollLista = new JScrollPane(tablaTransacciones);
-
         scrollLista.setBorder(
                 BorderFactory.createLineBorder(BORDE)
-        );
-
-        scrollLista.setHorizontalScrollBarPolicy(
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
-        );
-
-        scrollLista.setVerticalScrollBarPolicy(
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
         );
 
         contenido.add(scrollLista, BorderLayout.CENTER);
 
         panel.add(contenido, BorderLayout.CENTER);
 
-        // INDICADORES INFERIORES
-
+        // Indicadores visuales.
         pnlTotales = new JPanel(new GridLayout(1, 3, 5, 0));
-
         pnlTotales.setBackground(BLANCO);
-
         pnlTotales.setBorder(
                 BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(BORDE),
@@ -229,17 +255,9 @@ public class FrmTransacciones extends JPanel {
                 )
         );
 
-        pnlTotales.add(
-                crearIndicador("Débito Acum.", "$12,450.00")
-        );
-
-        pnlTotales.add(
-                crearIndicador("Crédito Acum.", "$12,450.00")
-        );
-
-        pnlTotales.add(
-                crearIndicador("Balance", "$0.00")
-        );
+        pnlTotales.add(crearIndicador("Débito Acum.", "$0.00"));
+        pnlTotales.add(crearIndicador("Crédito Acum.", "$0.00"));
+        pnlTotales.add(crearIndicador("Balance", "$0.00"));
 
         panel.add(pnlTotales, BorderLayout.SOUTH);
 
@@ -272,73 +290,7 @@ public class FrmTransacciones extends JPanel {
     }
 
     // =====================================================
-    // TARJETAS INDIVIDUALES DEL LISTADO
-    // =====================================================
-
-    private JPanel crearTarjetaTransaccion(
-            String numero,
-            String fecha,
-            String estado) {
-
-        JPanel tarjeta = new JPanel(new BorderLayout(5, 5));
-
-        tarjeta.setBackground(BLANCO);
-
-        tarjeta.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(
-                                0, 0, 1, 0, BORDE
-                        ),
-                        new EmptyBorder(8, 10, 8, 10)
-                )
-        );
-
-        tarjeta.setPreferredSize(new Dimension(250, 68));
-        tarjeta.setMaximumSize(new Dimension(Integer.MAX_VALUE, 75));
-
-        JPanel pnlSuperior = new JPanel(new GridLayout(1, 3));
-        pnlSuperior.setBackground(BLANCO);
-
-        pnlSuperior.add(new JLabel("N° Doc"));
-        pnlSuperior.add(new JLabel("Fecha"));
-        pnlSuperior.add(new JLabel("Estado"));
-
-        JPanel pnlInferior = new JPanel(new GridLayout(1, 3));
-        pnlInferior.setBackground(BLANCO);
-
-        JLabel lblNumero = new JLabel(numero);
-        JLabel lblFecha = new JLabel(fecha);
-
-        JLabel lblEstado = new JLabel(estado);
-
-        lblEstado.setHorizontalAlignment(SwingConstants.CENTER);
-        lblEstado.setOpaque(true);
-
-        if (estado.equalsIgnoreCase("Procesado")) {
-
-            lblEstado.setBackground(new Color(210, 239, 216));
-            lblEstado.setForeground(new Color(30, 110, 65));
-
-        } else {
-
-            lblEstado.setBackground(new Color(250, 226, 190));
-            lblEstado.setForeground(new Color(130, 85, 25));
-        }
-
-        lblEstado.setBorder(new EmptyBorder(3, 3, 3, 3));
-
-        pnlInferior.add(lblNumero);
-        pnlInferior.add(lblFecha);
-        pnlInferior.add(lblEstado);
-
-        tarjeta.add(pnlSuperior, BorderLayout.NORTH);
-        tarjeta.add(pnlInferior, BorderLayout.CENTER);
-
-        return tarjeta;
-    }
-
-    // =====================================================
-    // INDICADORES DE DÉBITO, CRÉDITO Y BALANCE
+    // INDICADORES
     // =====================================================
 
     private JPanel crearIndicador(String titulo, String valor) {
@@ -349,12 +301,10 @@ public class FrmTransacciones extends JPanel {
         indicador.setBorder(new EmptyBorder(2, 3, 2, 3));
 
         JLabel lblTitulo = new JLabel(titulo, SwingConstants.CENTER);
-
         lblTitulo.setFont(new Font("SansSerif", Font.PLAIN, 11));
         lblTitulo.setForeground(TEXTO);
 
         JLabel lblValor = new JLabel(valor, SwingConstants.CENTER);
-
         lblValor.setFont(new Font("SansSerif", Font.BOLD, 14));
         lblValor.setForeground(MORADO);
 
@@ -375,35 +325,31 @@ public class FrmTransacciones extends JPanel {
     private JPanel crearPanelRegistro() {
 
         JPanel panel = new JPanel();
-
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBackground(FONDO);
         panel.setBorder(new EmptyBorder(5, 5, 5, 5));
 
         JLabel lblTitulo = crearTitulo("Registro de Transacción");
-
         lblTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         panel.add(lblTitulo);
         panel.add(Box.createVerticalStrut(10));
 
-        // FORMULARIO
-
         JPanel pnlFormulario = crearContenedor();
-
         pnlFormulario.setLayout(new BorderLayout(0, 10));
         pnlFormulario.setBorder(new EmptyBorder(12, 12, 12, 12));
 
-        JPanel pnlDatos = crearFormularioDocumento();
+        pnlFormulario.add(
+                crearFormularioDocumento(),
+                BorderLayout.NORTH
+        );
 
-        pnlFormulario.add(pnlDatos, BorderLayout.NORTH);
-
-        JPanel pnlMovimientos = crearPanelMovimientos();
-
-        pnlFormulario.add(pnlMovimientos, BorderLayout.CENTER);
+        pnlFormulario.add(
+                crearPanelMovimientos(),
+                BorderLayout.CENTER
+        );
 
         pnlFormulario.setAlignmentX(Component.LEFT_ALIGNMENT);
-
         pnlFormulario.setMaximumSize(
                 new Dimension(Integer.MAX_VALUE, 550)
         );
@@ -411,10 +357,7 @@ public class FrmTransacciones extends JPanel {
         panel.add(pnlFormulario);
         panel.add(Box.createVerticalStrut(12));
 
-        // DETALLE DE CABECERA
-
         pnlDetalleCabecera = crearPanelDetalleCabecera();
-
         pnlDetalleCabecera.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         panel.add(pnlDetalleCabecera);
@@ -423,29 +366,27 @@ public class FrmTransacciones extends JPanel {
     }
 
     // =====================================================
-    // COMBOBOX DE CUENTAS CONTABLES
+    // COMBO DE CUENTAS CONTABLES
     // SOLO CUENTAS DE TIPO DETALLE
     // =====================================================
 
     private JComboBox<String> crearComboCuentas() {
 
-        JComboBox<String> cmbCuenta = new JComboBox<>();
+        JComboBox<String> combo = new JComboBox<>();
 
-        cmbCuenta.setEditable(true);
+        combo.setEditable(false);
+        combo.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        combo.setPreferredSize(new Dimension(150, 34));
 
-        cmbCuenta.setFont(
-                new Font("SansSerif", Font.PLAIN, 12)
-        );
-
-        cmbCuenta.setPreferredSize(new Dimension(150, 34));
+        combo.addItem("Seleccione una cuenta...");
 
         for (String cuenta :
                 FrmCatalogoCuentasPanel.obtenerCuentasDetalle()) {
 
-            cmbCuenta.addItem(cuenta);
+            combo.addItem(cuenta);
         }
 
-        return cmbCuenta;
+        return combo;
     }
 
     // =====================================================
@@ -455,16 +396,14 @@ public class FrmTransacciones extends JPanel {
     private JPanel crearFormularioDocumento() {
 
         JPanel panel = new JPanel(new GridBagLayout());
-
         panel.setBackground(BLANCO);
 
         GridBagConstraints gbc = new GridBagConstraints();
-
         gbc.insets = new Insets(5, 5, 5, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weighty = 0;
 
-        JTextField txtNumeroDoc = crearCampo();
+        txtNumeroDoc = crearCampo();
 
         String[] tiposDocumento = {
             "Seleccione tipo de documento",
@@ -489,74 +428,659 @@ public class FrmTransacciones extends JPanel {
             "Asiento de cierre"
         };
 
-        JComboBox<String> cmbTipoDoc =
-                new JComboBox<>(tiposDocumento);
+        cmbTipoDoc = new JComboBox<>(tiposDocumento);
+        cmbTipoDoc.setFont(new Font("SansSerif", Font.PLAIN, 13));
 
-        cmbTipoDoc.setEditable(true);
-
-        cmbTipoDoc.setFont(
-                new Font("SansSerif", Font.PLAIN, 13)
-        );
-
-        JTextField txtDescripcion = crearCampo();
-        JTextField txtFecha = crearCampo();
-        JTextField txtHora = crearCampo();
-        JTextField txtMonto = crearCampo();
-
-        // VALORES ILUSTRATIVOS
-
-        txtFecha.setText("06/12/2026");
-        txtHora.setText("09:00 AM");
+        txtDescripcion = crearCampo();
+        txtFecha = crearCampo();
+        txtHora = crearCampo();
+        txtMonto = crearCampo();
 
         txtFecha.setEditable(false);
         txtHora.setEditable(false);
+        txtMonto.setEditable(false);
 
         txtMonto.setHorizontalAlignment(SwingConstants.RIGHT);
 
-        // FILA 1
+        agregarCampo(panel, gbc, "N° Doc:", txtNumeroDoc, 0, 0);
+        agregarCampo(panel, gbc, "Fecha:", txtFecha, 2, 0);
 
-        agregarCampo(
-                panel, gbc, "N° Doc:",
-                txtNumeroDoc, 0, 0
-        );
+        agregarCampo(panel, gbc, "Tipo Doc:", cmbTipoDoc, 0, 1);
+        agregarCampo(panel, gbc, "Hora:", txtHora, 2, 1);
 
-        agregarCampo(
-                panel, gbc, "Fecha:",
-                txtFecha, 2, 0
-        );
-
-        // FILA 2
-
-        agregarCampo(
-                panel, gbc, "Tipo Doc:",
-                cmbTipoDoc, 0, 1
-        );
-
-        agregarCampo(
-                panel, gbc, "Hora:",
-                txtHora, 2, 1
-        );
-
-        // FILA 3
-
-        agregarCampo(
-                panel, gbc, "Descripción:",
-                txtDescripcion, 0, 2
-        );
+        agregarCampo(panel, gbc, "Descripción:", txtDescripcion, 0, 2);
 
         gbc.gridx = 2;
         gbc.gridy = 2;
         gbc.gridwidth = 1;
         gbc.weightx = 0;
-
-        JLabel lblMonto = crearEtiqueta("Monto:");
-
-        panel.add(lblMonto, gbc);
+        panel.add(crearEtiqueta("Monto:"), gbc);
 
         gbc.gridx = 3;
         gbc.weightx = 1;
-
         panel.add(txtMonto, gbc);
+
+        return panel;
+    }
+
+    // =====================================================
+    // PANEL PARA AGREGAR MOVIMIENTOS
+    // =====================================================
+
+    private JPanel crearPanelMovimientos() {
+
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBackground(BLANCO);
+        panel.setBorder(
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)
+        );
+
+        // Campos del detalle.
+        JPanel panelCampos = new JPanel(new GridBagLayout());
+        panelCampos.setBackground(BLANCO);
+        panelCampos.setBorder(
+                BorderFactory.createTitledBorder(
+                        BorderFactory.createLineBorder(BORDE),
+                        "Detalle de la transacción"
+                )
+        );
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(6, 8, 6, 8);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+
+        cmbCuenta = crearComboCuentas();
+        txtDebito = crearCampo();
+        txtCredito = crearCampo();
+        txtComentario = crearCampo();
+
+        txtDebito.setHorizontalAlignment(SwingConstants.RIGHT);
+        txtCredito.setHorizontalAlignment(SwingConstants.RIGHT);
+
+        agregarControlDebitoCredito(txtDebito, txtCredito);
+
+        // Primera fila: cuenta y comentario.
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 0.5;
+        panelCampos.add(crearEtiqueta("Cuenta contable"), gbc);
+
+        gbc.gridx = 1;
+        panelCampos.add(crearEtiqueta("Comentario"), gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        panelCampos.add(cmbCuenta, gbc);
+
+        gbc.gridx = 1;
+        panelCampos.add(txtComentario, gbc);
+
+        // Segunda fila: débito y crédito.
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        panelCampos.add(crearEtiqueta("Débito"), gbc);
+
+        gbc.gridx = 1;
+        panelCampos.add(crearEtiqueta("Crédito"), gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        panelCampos.add(txtDebito, gbc);
+
+        gbc.gridx = 1;
+        panelCampos.add(txtCredito, gbc);
+
+        // Botón agregar.
+        btnAgregar = crearBoton(" + Agregar");
+        btnAgregar.addActionListener(e -> agregarDetalle());
+
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.gridwidth = 2;
+        gbc.weightx = 0;
+        gbc.anchor = GridBagConstraints.CENTER;
+        gbc.fill = GridBagConstraints.NONE;
+
+        panelCampos.add(btnAgregar, gbc);
+
+        // Tabla de movimientos.
+        String[] columnas = {
+            "Secuencia",
+            "Cuenta",
+            "Débito",
+            "Crédito",
+            "Comentario"
+        };
+
+        tablaMovimientos = crearTabla(columnas, new Object[][]{});
+
+        modeloDetalles =
+                (DefaultTableModel) tablaMovimientos.getModel();
+
+        JScrollPane scrollTabla = new JScrollPane(tablaMovimientos);
+
+        scrollTabla.setBorder(
+                BorderFactory.createTitledBorder(
+                        BorderFactory.createLineBorder(BORDE),
+                        "Movimientos agregados"
+                )
+        );
+
+        // Botones inferiores.
+        JPanel panelBotones = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 10, 5)
+        );
+
+        panelBotones.setBackground(BLANCO);
+
+        JButton btnGuardar = crearBoton("Guardar");
+        JButton btnLimpiar = crearBoton("Limpiar");
+
+        btnGuardar.addActionListener(e -> guardarTransaccion());
+        btnLimpiar.addActionListener(e -> limpiarTransaccion());
+
+        panelBotones.add(btnLimpiar);
+        panelBotones.add(btnGuardar);
+
+        panel.add(panelCampos, BorderLayout.NORTH);
+        panel.add(scrollTabla, BorderLayout.CENTER);
+        panel.add(panelBotones, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    // =====================================================
+    // AGREGAR UN DETALLE A LA TRANSACCIÓN
+    // =====================================================
+
+    private void agregarDetalle() {
+
+        Object seleccion = cmbCuenta.getSelectedItem();
+
+        if (seleccion == null
+                || seleccion.toString().equals("Seleccione una cuenta...")) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Seleccione una cuenta contable.",
+                    "Validación",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        String textoCuenta = seleccion.toString().trim();
+        String numeroTexto = textoCuenta.split("\\s*-\\s*")[0];
+
+        int numeroCuenta;
+
+        try {
+            numeroCuenta = Integer.parseInt(numeroTexto);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Seleccione una cuenta válida de la lista.",
+                    "Validación",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        // Verificar que la cuenta exista, esté activa y sea Detalle.
+        try {
+
+            ArchivoTransacciones archivo = new ArchivoTransacciones();
+
+            if (!archivo.cuentaValida(numeroCuenta)) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "La cuenta seleccionada no está disponible "
+                        + "para realizar movimientos.",
+                        "Validación",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No se pudo verificar la cuenta: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        String numeroDocumento = txtNumeroDoc.getText().trim();
+
+        if (numeroDocumento.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Introduzca primero el número del documento.",
+                    "Validación",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            txtNumeroDoc.requestFocus();
+            return;
+        }
+
+        double debito;
+        double credito;
+
+        try {
+
+            String textoDebito = txtDebito.getText().trim();
+            String textoCredito = txtCredito.getText().trim();
+
+            debito = textoDebito.isEmpty()
+                    ? 0 : Double.parseDouble(textoDebito);
+
+            credito = textoCredito.isEmpty()
+                    ? 0 : Double.parseDouble(textoCredito);
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Introduzca valores numéricos válidos.",
+                    "Validación",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (debito < 0 || credito < 0
+                || (debito == 0 && credito == 0)
+                || (debito > 0 && credito > 0)) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Introduzca un valor en débito o crédito, "
+                    + "pero no en ambos.",
+                    "Validación",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        String comentario = txtComentario.getText().trim();
+
+        DetalleTransaccion detalle = new DetalleTransaccion(
+                numeroDocumento,
+                secuenciaActual,
+                numeroCuenta,
+                debito,
+                credito,
+                comentario
+        );
+
+        detallesActuales.add(detalle);
+
+        modeloDetalles.addRow(new Object[]{
+            secuenciaActual,
+            textoCuenta,
+            String.format("%.2f", debito),
+            String.format("%.2f", credito),
+            comentario
+        });
+
+        secuenciaActual++;
+
+        // Actualizar el monto de la cabecera.
+        actualizarMonto();
+
+        // Limpiar los campos del detalle.
+        txtDebito.setText("");
+        txtCredito.setText("");
+        txtComentario.setText("");
+
+        txtDebito.setEnabled(true);
+        txtCredito.setEnabled(true);
+
+        cmbCuenta.setSelectedIndex(0);
+    }
+
+    // =====================================================
+    // CALCULAR EL MONTO AUTOMÁTICAMENTE
+    // =====================================================
+
+    private void actualizarMonto() {
+
+        double totalDebito = 0;
+
+        for (DetalleTransaccion detalle : detallesActuales) {
+            totalDebito += detalle.getDebito();
+        }
+
+        txtMonto.setText(String.format("%.2f", totalDebito));
+    }
+
+    // =====================================================
+    // CONTROLAR LOS CAMPOS DE DÉBITO Y CRÉDITO
+    // =====================================================
+
+    private void agregarControlDebitoCredito(
+            JTextField campoDebito,
+            JTextField campoCredito) {
+
+        DocumentListener listener = new DocumentListener() {
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                actualizarEstadoDebitoCredito();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                actualizarEstadoDebitoCredito();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                actualizarEstadoDebitoCredito();
+            }
+        };
+
+        campoDebito.getDocument().addDocumentListener(listener);
+        campoCredito.getDocument().addDocumentListener(listener);
+    }
+
+    private void actualizarEstadoDebitoCredito() {
+
+        if (txtDebito == null || txtCredito == null) {
+            return;
+        }
+
+        boolean hayDebito = !txtDebito.getText().trim().isEmpty();
+        boolean hayCredito = !txtCredito.getText().trim().isEmpty();
+
+        txtCredito.setEnabled(!hayDebito);
+        txtDebito.setEnabled(!hayCredito);
+    }
+
+    // =====================================================
+    // GUARDAR LA TRANSACCIÓN
+    // =====================================================
+
+    private void guardarTransaccion() {
+
+        String numeroDocumento = txtNumeroDoc.getText().trim();
+        String tipoDocumento = cmbTipoDoc.getSelectedItem() == null
+                ? ""
+                : cmbTipoDoc.getSelectedItem().toString().trim();
+
+        String descripcion = txtDescripcion.getText().trim();
+        String fecha = txtFecha.getText().trim();
+        String hora = txtHora.getText().trim();
+
+        if (numeroDocumento.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Introduzca el número del documento."
+            );
+            txtNumeroDoc.requestFocus();
+            return;
+        }
+
+        if (tipoDocumento.isEmpty()
+                || tipoDocumento.equals("Seleccione tipo de documento")) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Seleccione el tipo de documento."
+            );
+            cmbTipoDoc.requestFocus();
+            return;
+        }
+
+        if (descripcion.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Introduzca una descripción para la transacción."
+            );
+            txtDescripcion.requestFocus();
+            return;
+        }
+
+        if (detallesActuales.size() < 2) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "La transacción debe tener al menos dos detalles."
+            );
+            return;
+        }
+
+        double totalDebito = 0;
+        double totalCredito = 0;
+
+        for (DetalleTransaccion detalle : detallesActuales) {
+            totalDebito += detalle.getDebito();
+            totalCredito += detalle.getCredito();
+        }
+
+        if (Math.abs(totalDebito - totalCredito) > 0.001) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "La transacción no está cuadrada.\n"
+                    + "Total débito: " + totalDebito + "\n"
+                    + "Total crédito: " + totalCredito,
+                    "Transacción descuadrada",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        // El monto de la cabecera corresponde al total del débito.
+        double monto = totalDebito;
+
+        try {
+
+            // La transacción queda pendiente de procesamiento.
+            CabeceraTransaccion cabecera = new CabeceraTransaccion(
+                    numeroDocumento,
+                    tipoDocumento,
+                    fecha,
+                    hora,
+                    descripcion,
+                    monto,
+                    "",
+                    false
+            );
+
+            ArchivoTransacciones archivo = new ArchivoTransacciones();
+
+            archivo.guardarTransaccion(cabecera, detallesActuales);
+
+            // Mostrar la transacción en el listado.
+            modeloTransacciones.addRow(new Object[]{
+                numeroDocumento,
+                tipoDocumento,
+                descripcion,
+                fecha,
+                String.format("%.2f", monto),
+                "Pendiente"
+            });
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "La transacción se guardó correctamente.\n"
+                    + "Quedó pendiente para el cierre diario.",
+                    "Transacción guardada",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            limpiarTransaccion();
+
+        } catch (IOException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No se pudo guardar la transacción:\n"
+                    + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    // =====================================================
+    // LIMPIAR EL FORMULARIO
+    // =====================================================
+
+    private void limpiarTransaccion() {
+
+        txtNumeroDoc.setText("");
+        cmbTipoDoc.setSelectedIndex(0);
+        txtDescripcion.setText("");
+
+        establecerFechaYHora();
+
+        txtMonto.setText("");
+
+        txtDebito.setText("");
+        txtCredito.setText("");
+        txtComentario.setText("");
+
+        txtDebito.setEnabled(true);
+        txtCredito.setEnabled(true);
+
+        if (cmbCuenta.getItemCount() > 0) {
+            cmbCuenta.setSelectedIndex(0);
+        }
+
+        // Eliminar los detalles temporales.
+        detallesActuales.clear();
+        secuenciaActual = 1;
+
+        // Limpiar la tabla.
+        modeloDetalles.setRowCount(0);
+    }
+
+    // =====================================================
+    // ESTABLECER FECHA Y HORA ACTUALES
+    // =====================================================
+
+    private void establecerFechaYHora() {
+
+        if (txtFecha == null || txtHora == null) {
+            return;
+        }
+
+        Date ahora = new Date();
+
+        SimpleDateFormat formatoFecha =
+                new SimpleDateFormat("dd/MM/yyyy");
+
+        SimpleDateFormat formatoHora =
+                new SimpleDateFormat("hh:mm a");
+
+        txtFecha.setText(formatoFecha.format(ahora));
+        txtHora.setText(formatoHora.format(ahora));
+    }
+
+    // =====================================================
+    // PANEL DE DETALLE DE CABECERA
+    // =====================================================
+
+    private JPanel crearPanelDetalleCabecera() {
+
+        JPanel panel = crearContenedor();
+        panel.setLayout(new BorderLayout(0, 12));
+        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
+
+        panel.add(
+                crearTitulo("Detalle de cabecera"),
+                BorderLayout.NORTH
+        );
+
+        JPanel pnlInformacion = new JPanel(new GridBagLayout());
+        pnlInformacion.setBackground(BLANCO);
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 6, 5, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        JTextField txtNumero = crearCampo();
+        JTextField txtTipo = crearCampo();
+        JTextField txtFechaDetalle = crearCampo();
+        JTextField txtHoraDetalle = crearCampo();
+        JTextField txtMontoDetalle = crearCampo();
+
+        txtNumero.setEditable(false);
+        txtTipo.setEditable(false);
+        txtFechaDetalle.setEditable(false);
+        txtHoraDetalle.setEditable(false);
+        txtMontoDetalle.setEditable(false);
+
+        txtMontoDetalle.setHorizontalAlignment(SwingConstants.RIGHT);
+
+        agregarCampo(
+                pnlInformacion, gbc,
+                "N° Documento:", txtNumero, 0, 0
+        );
+
+        agregarCampo(
+                pnlInformacion, gbc,
+                "Tipo Documento:", txtTipo, 2, 0
+        );
+
+        agregarCampo(
+                pnlInformacion, gbc,
+                "Fecha:", txtFechaDetalle, 0, 1
+        );
+
+        agregarCampo(
+                pnlInformacion, gbc,
+                "Hora:", txtHoraDetalle, 2, 1
+        );
+
+        agregarCampo(
+                pnlInformacion, gbc,
+                "Monto:", txtMontoDetalle, 0, 2
+        );
+
+        String[] columnas = {
+            "Sec.",
+            "Cuenta catálogo",
+            "Descripción",
+            "Débito",
+            "Crédito"
+        };
+
+        JTable tablaDetalle = crearTabla(columnas, new Object[][]{});
+
+        JScrollPane scrollDetalle = new JScrollPane(tablaDetalle);
+        scrollDetalle.setPreferredSize(new Dimension(600, 150));
+        scrollDetalle.setBorder(
+                BorderFactory.createLineBorder(BORDE)
+        );
+
+        JPanel pnlContenido = new JPanel(
+                new BorderLayout(0, 10)
+        );
+
+        pnlContenido.setBackground(BLANCO);
+        pnlContenido.add(pnlInformacion, BorderLayout.NORTH);
+        pnlContenido.add(scrollDetalle, BorderLayout.CENTER);
+
+        panel.add(pnlContenido, BorderLayout.CENTER);
+
+        JPanel pnlTotalesDetalle = new JPanel(
+                new GridLayout(1, 3, 10, 0)
+        );
+
+        pnlTotalesDetalle.setBackground(BLANCO);
+
+        pnlTotalesDetalle.add(crearIndicador("Total Débito", "$0.00"));
+        pnlTotalesDetalle.add(crearIndicador("Total Crédito", "$0.00"));
+        pnlTotalesDetalle.add(crearIndicador("Diferencia", "$0.00"));
+
+        panel.add(pnlTotalesDetalle, BorderLayout.SOUTH);
+
+        panel.setPreferredSize(new Dimension(600, 370));
+        panel.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 400)
+        );
 
         return panel;
     }
@@ -589,34 +1113,14 @@ public class FrmTransacciones extends JPanel {
     }
 
     // =====================================================
-    // CREACIÓN DE ETIQUETAS
-    // =====================================================
-
-    private JLabel crearEtiqueta(String texto) {
-
-        JLabel etiqueta = new JLabel(texto);
-
-        etiqueta.setFont(
-                new Font("SansSerif", Font.PLAIN, 13)
-        );
-
-        etiqueta.setForeground(TEXTO);
-
-        return etiqueta;
-    }
-
-    // =====================================================
-    // CREACIÓN DE CAMPOS DE TEXTO
+    // CREAR CAMPOS DE TEXTO
     // =====================================================
 
     private JTextField crearCampo() {
 
         JTextField campo = new JTextField();
 
-        campo.setFont(
-                new Font("SansSerif", Font.PLAIN, 13)
-        );
-
+        campo.setFont(new Font("SansSerif", Font.PLAIN, 13));
         campo.setBackground(BLANCO);
         campo.setForeground(TEXTO);
 
@@ -633,186 +1137,28 @@ public class FrmTransacciones extends JPanel {
     }
 
     // =====================================================
-    // PANEL PARA AGREGAR MOVIMIENTOS
+    // CREAR ETIQUETAS
     // =====================================================
 
-    private JPanel crearPanelMovimientos() {
+    private JLabel crearEtiqueta(String texto) {
 
-        JPanel panel = new JPanel(new BorderLayout(0, 10));
+        JLabel etiqueta = new JLabel(texto);
 
-        panel.setBackground(BLANCO);
+        etiqueta.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        etiqueta.setForeground(TEXTO);
 
-        // CAMPOS DE ENTRADA
-
-        JPanel pnlEntrada = new JPanel(new GridBagLayout());
-
-        pnlEntrada.setBackground(BLANCO);
-
-        GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.insets = new Insets(4, 4, 4, 4);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weighty = 0;
-
-        JComboBox<String> cmbCuenta = crearComboCuentas();
-
-        JTextField txtDebito = crearCampo();
-
-        txtDebito.setHorizontalAlignment(SwingConstants.RIGHT);
-
-        JTextField txtCredito = crearCampo();
-
-        txtCredito.setHorizontalAlignment(SwingConstants.RIGHT);
-
-        agregarControlDebitoCredito(txtDebito, txtCredito);
-
-        JTextField txtComentario = crearCampo();
-
-        JButton btnAgregar = crearBoton(" + Agregar");
-
-        // DISTRIBUCIÓN DE CAMPOS
-
-        agregarCampo(
-                pnlEntrada, gbc, "N° Cuenta:",
-                cmbCuenta, 0, 0
-        );
-
-        agregarCampo(
-                pnlEntrada, gbc, "Débito:",
-                txtDebito, 2, 0
-        );
-
-        agregarCampo(
-                pnlEntrada, gbc, "Crédito:",
-                txtCredito, 4, 0
-        );
-
-        agregarCampo(
-                pnlEntrada, gbc, "Comentario:",
-                txtComentario, 6, 0
-        );
-
-        gbc.gridx = 8;
-        gbc.gridy = 0;
-        gbc.weightx = 0;
-
-        pnlEntrada.add(btnAgregar, gbc);
-
-        panel.add(pnlEntrada, BorderLayout.NORTH);
-
-        // TABLA DE MOVIMIENTOS DE EJEMPLO
-
-        String[] columnas = {
-            "N° Doc",
-            "Sec.",
-            "Cuenta catálogo",
-            "Valor débito",
-            "Valor crédito",
-            "Comentario"
-        };
-
-        Object[][] datos = {
-            
-        };
-
-        JTable tabla = crearTabla(columnas, datos);
-
-        JScrollPane scrollTabla = new JScrollPane(tabla);
-
-        scrollTabla.setPreferredSize(new Dimension(600, 160));
-
-        panel.add(scrollTabla, BorderLayout.CENTER);
-
-        // BOTONES INFERIORES
-
-        JPanel pnlBotones = new JPanel(
-                new FlowLayout(FlowLayout.LEFT, 8, 0)
-        );
-
-        pnlBotones.setBackground(BLANCO);
-
-        JButton btnGuardar = crearBoton("Guardar");
-        JButton btnLimpiar = crearBoton("Limpiar");
-
-        pnlBotones.add(btnGuardar);
-        pnlBotones.add(btnLimpiar);
-
-        panel.add(pnlBotones, BorderLayout.SOUTH);
-
-        return panel;
+        return etiqueta;
     }
 
     // =====================================================
-    // CONTROL DE CAMPOS DÉBITO Y CRÉDITO
-    // =====================================================
-
-    private void agregarControlDebitoCredito(
-            JTextField txtDebito,
-            JTextField txtCredito) {
-
-        DocumentListener listenerDebito = new DocumentListener() {
-
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                controlarDebitoCredito(txtDebito, txtCredito);
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                controlarDebitoCredito(txtDebito, txtCredito);
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                controlarDebitoCredito(txtDebito, txtCredito);
-            }
-        };
-
-        DocumentListener listenerCredito = new DocumentListener() {
-
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                controlarDebitoCredito(txtCredito, txtDebito);
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                controlarDebitoCredito(txtCredito, txtDebito);
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                controlarDebitoCredito(txtCredito, txtDebito);
-            }
-        };
-
-        txtDebito.getDocument().addDocumentListener(listenerDebito);
-
-        txtCredito.getDocument().addDocumentListener(listenerCredito);
-    }
-
-    private void controlarDebitoCredito(
-            JTextField campoActual,
-            JTextField campoContrario) {
-
-        boolean tieneContenido =
-                !campoActual.getText().trim().isEmpty();
-
-        campoContrario.setEnabled(!tieneContenido);
-    }
-
-    // =====================================================
-    // ESTILO DE BOTONES
+    // CREAR BOTONES
     // =====================================================
 
     private JButton crearBoton(String texto) {
 
         JButton boton = new JButton(texto);
 
-        boton.setFont(
-                new Font("SansSerif", Font.BOLD, 12)
-        );
-
+        boton.setFont(new Font("SansSerif", Font.BOLD, 12));
         boton.setForeground(BLANCO);
         boton.setBackground(BOTON);
 
@@ -821,17 +1167,14 @@ public class FrmTransacciones extends JPanel {
         boton.setContentAreaFilled(true);
         boton.setOpaque(true);
 
-        boton.setCursor(
-                new Cursor(Cursor.HAND_CURSOR)
-        );
-
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         boton.setPreferredSize(new Dimension(105, 34));
 
         return boton;
     }
 
     // =====================================================
-    // CREACIÓN Y ESTILO DE TABLAS
+    // CREAR TABLAS
     // =====================================================
 
     private JTable crearTabla(
@@ -842,46 +1185,33 @@ public class FrmTransacciones extends JPanel {
                 datos,
                 columnas
         ) {
-
             @Override
-            public boolean isCellEditable(
-                    int fila,
-                    int columna) {
-
+            public boolean isCellEditable(int fila, int columna) {
                 return false;
             }
         };
 
         JTable tabla = new JTable(modelo);
 
-        tabla.setFont(
-                new Font("SansSerif", Font.PLAIN, 12)
-        );
-
+        tabla.setFont(new Font("SansSerif", Font.PLAIN, 12));
         tabla.setRowHeight(32);
 
         tabla.setBackground(BLANCO);
         tabla.setForeground(TEXTO);
         tabla.setGridColor(BORDE);
 
-        tabla.setSelectionBackground(
-                new Color(225, 210, 220)
-        );
-
+        tabla.setSelectionBackground(new Color(225, 210, 220));
         tabla.setSelectionForeground(TEXTO);
 
         tabla.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION
         );
 
-        // ENCABEZADO
-
         DefaultTableCellRenderer renderEncabezado =
                 new DefaultTableCellRenderer();
 
         renderEncabezado.setBackground(MORADO);
         renderEncabezado.setForeground(BLANCO);
-
         renderEncabezado.setFont(
                 new Font("SansSerif", Font.BOLD, 12)
         );
@@ -902,177 +1232,7 @@ public class FrmTransacciones extends JPanel {
     }
 
     // =====================================================
-    // PANEL: DETALLE DE CABECERA
-    // =====================================================
-
-    private JPanel crearPanelDetalleCabecera() {
-
-        JPanel panel = crearContenedor();
-
-        panel.setLayout(new BorderLayout(0, 12));
-
-        panel.setBorder(
-                new EmptyBorder(12, 12, 12, 12)
-        );
-
-        // TÍTULO
-
-        JLabel lblTitulo = crearTitulo("Detalle de cabecera");
-
-        panel.add(lblTitulo, BorderLayout.NORTH);
-
-        // INFORMACIÓN GENERAL
-
-        JPanel pnlInformacion = new JPanel(new GridBagLayout());
-
-        pnlInformacion.setBackground(BLANCO);
-
-        GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.insets = new Insets(5, 6, 5, 10);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        JTextField txtNumero = crearCampo();
-        JTextField txtTipo = crearCampo();
-        JTextField txtFecha = crearCampo();
-        JTextField txtHora = crearCampo();
-        JTextField txtMonto = crearCampo();
-
-        // DATOS ILUSTRATIVOS
-
-        txtNumero.setText("DOC-00124");
-        txtTipo.setText("Ingreso");
-        txtFecha.setText("05/12/2026");
-        txtHora.setText("10:30 AM");
-        txtMonto.setText("$12,450.00");
-
-        // SOLO LECTURA
-
-        txtNumero.setEditable(false);
-        txtTipo.setEditable(false);
-        txtFecha.setEditable(false);
-        txtHora.setEditable(false);
-        txtMonto.setEditable(false);
-
-        txtMonto.setHorizontalAlignment(
-                SwingConstants.RIGHT
-        );
-
-        // FILA 1
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "N° Documento:", txtNumero, 0, 0
-        );
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "Tipo Documento:", txtTipo, 2, 0
-        );
-
-        // FILA 2
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "Fecha:", txtFecha, 0, 1
-        );
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "Hora:", txtHora, 2, 1
-        );
-
-        // FILA 3
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "Monto:", txtMonto, 0, 2
-        );
-
-        // TABLA DE MOVIMIENTOS
-
-        String[] columnas = {
-            "Sec.",
-            "Cuenta catálogo",
-            "Descripción",
-            "Débito",
-            "Crédito"
-        };
-
-        Object[][] datos = {
-            
-        };
-
-        JTable tablaDetalle = crearTabla(columnas, datos);
-
-        JScrollPane scrollDetalle = new JScrollPane(tablaDetalle);
-
-        scrollDetalle.setPreferredSize(
-                new Dimension(600, 150)
-        );
-
-        scrollDetalle.setBorder(
-                BorderFactory.createLineBorder(BORDE)
-        );
-
-        // PANEL CENTRAL
-
-        JPanel pnlContenido = new JPanel(
-                new BorderLayout(0, 10)
-        );
-
-        pnlContenido.setBackground(BLANCO);
-
-        pnlContenido.add(
-                pnlInformacion,
-                BorderLayout.NORTH
-        );
-
-        pnlContenido.add(
-                scrollDetalle,
-                BorderLayout.CENTER
-        );
-
-        panel.add(pnlContenido, BorderLayout.CENTER);
-
-        // TOTALES
-
-        JPanel pnlTotalesDetalle = new JPanel(
-                new GridLayout(1, 3, 10, 0)
-        );
-
-        pnlTotalesDetalle.setBackground(BLANCO);
-
-        pnlTotalesDetalle.add(
-                crearIndicador("Total Débito", "$12,450.00")
-        );
-
-        pnlTotalesDetalle.add(
-                crearIndicador("Total Crédito", "$12,450.00")
-        );
-
-        pnlTotalesDetalle.add(
-                crearIndicador("Diferencia", "$0.00")
-        );
-
-        panel.add(
-                pnlTotalesDetalle,
-                BorderLayout.SOUTH
-        );
-
-        panel.setPreferredSize(
-                new Dimension(600, 370)
-        );
-
-        panel.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 400)
-        );
-
-        return panel;
-    }
-
-    // =====================================================
-    // CONTENEDOR GENERAL PARA SECCIONES
+    // CONTENEDOR GENERAL
     // =====================================================
 
     private JPanel crearContenedor() {
@@ -1092,17 +1252,14 @@ public class FrmTransacciones extends JPanel {
     }
 
     // =====================================================
-    // TÍTULOS DE LAS SECCIONES
+    // TÍTULOS DE SECCIONES
     // =====================================================
 
     private JLabel crearTitulo(String texto) {
 
         JLabel etiqueta = new JLabel(texto);
 
-        etiqueta.setFont(
-                new Font("SansSerif", Font.BOLD, 19)
-        );
-
+        etiqueta.setFont(new Font("SansSerif", Font.BOLD, 19));
         etiqueta.setForeground(MORADO);
 
         return etiqueta;
