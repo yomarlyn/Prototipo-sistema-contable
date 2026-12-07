@@ -1,4 +1,5 @@
 
+
 package prototipo.sistema.contable.datos;
 
 import java.io.File;
@@ -37,6 +38,21 @@ public class ArchivoTransacciones {
     }
 
     // =====================================================
+    // CREAR LOS ARCHIVOS SI TODAVÍA NO EXISTEN
+    // =====================================================
+
+    public void prepararArchivos() throws IOException {
+
+        if (!archivoCabecera.exists()) {
+            archivoCabecera.createNewFile();
+        }
+
+        if (!archivoDetalle.exists()) {
+            archivoDetalle.createNewFile();
+        }
+    }
+
+    // =====================================================
     // CARGAR LAS CABECERAS DE LAS TRANSACCIONES
     // =====================================================
 
@@ -61,7 +77,13 @@ public class ArchivoTransacciones {
 
                 String[] datos = linea.split(";", -1);
 
-                if (datos.length == 8) {
+                if (datos.length != 8) {
+                    throw new IOException(
+                            "Existe una cabecera con formato incorrecto: "
+                            + linea);
+                }
+
+                try {
 
                     CabeceraTransaccion cabecera =
                             new CabeceraTransaccion(
@@ -76,6 +98,12 @@ public class ArchivoTransacciones {
                             );
 
                     cabeceras.add(cabecera);
+
+                } catch (NumberFormatException e) {
+
+                    throw new IOException(
+                            "Hay un dato numérico incorrecto en una cabecera.",
+                            e);
                 }
             }
         }
@@ -108,7 +136,13 @@ public class ArchivoTransacciones {
 
                 String[] datos = linea.split(";", -1);
 
-                if (datos.length == 6) {
+                if (datos.length != 6) {
+                    throw new IOException(
+                            "Existe un detalle con formato incorrecto: "
+                            + linea);
+                }
+
+                try {
 
                     DetalleTransaccion detalle =
                             new DetalleTransaccion(
@@ -121,6 +155,12 @@ public class ArchivoTransacciones {
                             );
 
                     detalles.add(detalle);
+
+                } catch (NumberFormatException e) {
+
+                    throw new IOException(
+                            "Hay un dato numérico incorrecto en un detalle.",
+                            e);
                 }
             }
         }
@@ -173,7 +213,7 @@ public class ArchivoTransacciones {
     }
 
     // =====================================================
-    // VALIDAR QUE LA CUENTA PUEDA UTILIZARSE EN UNA TRANSACCIÓN
+    // VALIDAR QUE LA CUENTA PUEDA UTILIZARSE
     // =====================================================
 
     public boolean cuentaValida(int numeroCuenta)
@@ -195,6 +235,29 @@ public class ArchivoTransacciones {
     }
 
     // =====================================================
+    // VALIDAR QUE UN TEXTO PUEDA GUARDARSE EN EL TXT
+    // =====================================================
+
+    private void validarTexto(String texto, String nombreCampo)
+            throws IOException {
+
+        if (texto == null || texto.trim().isEmpty()) {
+            throw new IOException(
+                    "El campo " + nombreCampo + " no puede estar vacío.");
+        }
+
+        // No permitir el separador ni saltos de línea dentro de un campo.
+        if (texto.contains(";")
+                || texto.contains("\n")
+                || texto.contains("\r")) {
+
+            throw new IOException(
+                    "El campo " + nombreCampo
+                    + " contiene caracteres no permitidos.");
+        }
+    }
+
+    // =====================================================
     // GUARDAR UNA TRANSACCIÓN
     // =====================================================
 
@@ -202,13 +265,42 @@ public class ArchivoTransacciones {
             CabeceraTransaccion cabecera,
             List<DetalleTransaccion> detalles) throws IOException {
 
+        // Verificar que exista una cabecera.
+        if (cabecera == null) {
+            throw new IOException("No se recibió la cabecera.");
+        }
+
+        // Verificar los datos principales.
+        validarTexto(
+                cabecera.getNumeroDocumento(),
+                "número de documento");
+
+        validarTexto(
+                cabecera.getTipoDocumento(),
+                "tipo de documento");
+
+        validarTexto(
+                cabecera.getFecha(),
+                "fecha");
+
+        validarTexto(
+                cabecera.getHora(),
+                "hora");
+
+        validarTexto(
+                cabecera.getDescripcion(),
+                "descripción");
+
         // Una transacción debe tener como mínimo dos detalles.
         if (detalles == null || detalles.size() < 2) {
             throw new IOException(
                     "La transacción debe tener al menos dos detalles.");
         }
 
-        // Verificar que el número de documento no esté registrado.
+        // Crear los archivos si todavía no existen.
+        prepararArchivos();
+
+        // Verificar que el documento no esté registrado.
         if (buscarCabecera(cabecera.getNumeroDocumento()) != null) {
             throw new IOException(
                     "Ya existe una transacción con ese número de documento.");
@@ -220,11 +312,37 @@ public class ArchivoTransacciones {
         // Validar las cuentas y calcular los totales.
         for (DetalleTransaccion detalle : detalles) {
 
+            if (detalle == null) {
+                throw new IOException(
+                        "La lista contiene un detalle vacío.");
+            }
+
+            validarTexto(
+                    detalle.getNumeroDocumento(),
+                    "número de documento del detalle");
+
             if (!detalle.getNumeroDocumento()
                     .equalsIgnoreCase(cabecera.getNumeroDocumento())) {
 
                 throw new IOException(
                         "El número de documento de un detalle no coincide.");
+            }
+
+            // El comentario es opcional, pero no puede contener separadores.
+            String comentario = detalle.getComentario();
+
+            if (comentario != null
+                    && (comentario.contains(";")
+                    || comentario.contains("\n")
+                    || comentario.contains("\r"))) {
+
+                throw new IOException(
+                        "El comentario contiene caracteres no permitidos.");
+            }
+
+            if (detalle.getSecuencia() <= 0) {
+                throw new IOException(
+                        "La secuencia del detalle debe ser mayor que cero.");
             }
 
             if (!cuentaValida(detalle.getNumeroCuenta())) {
@@ -233,19 +351,28 @@ public class ArchivoTransacciones {
                         + " no existe, está inactiva o no es de tipo Detalle.");
             }
 
-            // Cada detalle debe tener débito o crédito, pero no ambos.
-            if (detalle.getDebito() < 0 || detalle.getCredito() < 0
-                    || (detalle.getDebito() > 0
-                    && detalle.getCredito() > 0)
-                    || (detalle.getDebito() == 0
-                    && detalle.getCredito() == 0)) {
+            double debito = detalle.getDebito();
+            double credito = detalle.getCredito();
+
+            // Evitar valores negativos, infinitos o no numéricos.
+            if (Double.isNaN(debito) || Double.isInfinite(debito)
+                    || Double.isNaN(credito) || Double.isInfinite(credito)
+                    || debito < 0 || credito < 0) {
 
                 throw new IOException(
-                        "Cada detalle debe tener un débito o un crédito válido.");
+                        "Los importes deben ser números válidos y positivos.");
             }
 
-            totalDebito += detalle.getDebito();
-            totalCredito += detalle.getCredito();
+            // Cada detalle debe tener débito o crédito, pero no ambos.
+            if ((debito > 0 && credito > 0)
+                    || (debito == 0 && credito == 0)) {
+
+                throw new IOException(
+                        "Cada detalle debe tener un débito o un crédito.");
+            }
+
+            totalDebito += debito;
+            totalCredito += credito;
         }
 
         // La transacción debe estar balanceada.
@@ -297,6 +424,14 @@ public class ArchivoTransacciones {
                         + cabecera.isEstatus()
                 );
             }
+
+            // Detectar errores que PrintWriter no lanza automáticamente.
+            escritor.flush();
+
+            if (escritor.checkError()) {
+                throw new IOException(
+                        "No se pudieron guardar las cabeceras.");
+            }
         }
     }
 
@@ -321,7 +456,16 @@ public class ArchivoTransacciones {
                         + detalle.getComentario()
                 );
             }
+
+            // Detectar errores de escritura.
+            escritor.flush();
+
+            if (escritor.checkError()) {
+                throw new IOException(
+                        "No se pudieron guardar los detalles.");
+            }
         }
     }
 }
+
 
