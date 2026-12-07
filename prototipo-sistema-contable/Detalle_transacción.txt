@@ -1,0 +1,2 @@
+DOC-001;1;11021;500000.0;0.0;Depósito Banco Popular
+DOC-001;2;3101;0.0;500000.0;Inicial Cuenta de Capital

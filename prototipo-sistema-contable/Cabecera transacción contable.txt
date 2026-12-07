@@ -1,0 +1,1 @@
+DOC-001;Doc. Interno;1/12/2025;09:00 AM;Reportar inversión inicial;500000.0;;false
