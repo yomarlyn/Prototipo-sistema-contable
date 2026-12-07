@@ -332,11 +332,8 @@ public class FrmCierreDiario extends JPanel {
 
         panel.setBackground(FONDO);
 
-        btnConsultar = crearBoton("Consultar");
-
         btnProcesar = crearBoton("Procesar cierre");
 
-        panel.add(btnConsultar);
         panel.add(btnProcesar);
 
         return panel;
