@@ -18,6 +18,8 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import prototipo.sistema.contable.interfaces.FrmTransacciones;
 import java.awt.BorderLayout;
+import prototipo.sistema.contable.interfaces.FrmCierreDiario;
+import javax.swing.JDialog;
 
 /**
  *
@@ -34,6 +36,10 @@ public FrmMenuPrincipal(Usuario usuario) {
     
     itemTransacciones.addActionListener(e -> {
         itemTransaccionesActionPerformed(e);
+    });
+    
+    itemCierreDiario.addActionListener(e -> {
+        itemCierreDiarioActionPerformed(e);
     });
 
     estilizarSubmenu(menuMantenimientos);
@@ -1664,6 +1670,29 @@ private void posicionarPanelUsuario() {
     seleccionarBotonMenu(btnMovimientos);
     seleccionarBoton(btnMovimientos);
 }
+    
+    
+private void itemCierreDiarioActionPerformed(java.awt.event.ActionEvent evt) {
+
+    // Crear la ventana emergente
+    JDialog dialogo = new JDialog(this, "Cierre de Diario por fechas", true);
+
+    // Crear el panel de cierre diario
+    FrmCierreDiario cierreDiario = new FrmCierreDiario();
+
+    // Agregar el panel a la ventana
+    dialogo.add(cierreDiario);
+
+    // Configurar la ventana
+    dialogo.setSize(650, 450);
+    dialogo.setResizable(false);
+    dialogo.setLocationRelativeTo(this);
+    dialogo.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+
+    // Mostrar la ventana
+    dialogo.setVisible(true);
+}
+
     
 
     

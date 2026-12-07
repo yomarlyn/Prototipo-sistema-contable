@@ -18,7 +18,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.regex.Pattern;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -29,7 +28,6 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
@@ -39,8 +37,6 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableRowSorter;
-import javax.swing.RowFilter;
 
 import prototipo.sistema.contable.datos.ArchivoTransacciones;
 import prototipo.sistema.contable.modelo.CabeceraTransaccion;
@@ -63,13 +59,7 @@ public class FrmTransacciones extends JPanel {
     // COMPONENTES PRINCIPALES
     // =====================================================
 
-    private JPanel pnlPrincipal;
-    private JPanel pnlListado;
-    private JPanel pnlTotales;
     private JPanel pnlRegistro;
-    private JPanel pnlDetalleCabecera;
-
-    private JSplitPane splitPrincipal;
 
     // =====================================================
     // CAMPOS DE LA CABECERA
@@ -98,12 +88,6 @@ public class FrmTransacciones extends JPanel {
     // =====================================================
     // LISTADO DE TRANSACCIONES
     // =====================================================
-
-    private JTable tablaTransacciones;
-    private JTextField txtBuscar;
-
-    private DefaultTableModel modeloTransacciones;
-    private TableRowSorter<DefaultTableModel> ordenadorTransacciones;
 
     // =====================================================
     // DATOS TEMPORALES DE LA TRANSACCIÓN ACTUAL
@@ -139,231 +123,70 @@ public class FrmTransacciones extends JPanel {
     // INICIALIZAR COMPONENTES
     // =====================================================
 
-    private void inicializarComponentes() {
+    
+private void inicializarComponentes() {
 
-        pnlPrincipal = new JPanel(new BorderLayout(10, 0));
-        pnlPrincipal.setBackground(FONDO);
+    JPanel pnlPrincipal = new JPanel(new BorderLayout());
+    pnlPrincipal.setBackground(FONDO);
 
-        pnlListado = crearPanelListado();
-        pnlRegistro = crearPanelRegistro();
+    pnlRegistro = crearPanelRegistro();
 
-        splitPrincipal = new JSplitPane(
-                JSplitPane.HORIZONTAL_SPLIT,
-                pnlListado,
-                pnlRegistro
-        );
+    pnlPrincipal.add(pnlRegistro, BorderLayout.CENTER);
 
-        splitPrincipal.setResizeWeight(0.30);
-        splitPrincipal.setDividerSize(6);
-        splitPrincipal.setBorder(null);
-        splitPrincipal.setContinuousLayout(true);
-        splitPrincipal.setBackground(FONDO);
+    JScrollPane scrollPrincipal = new JScrollPane(pnlPrincipal);
+    scrollPrincipal.setBorder(null);
 
-        pnlPrincipal.add(splitPrincipal, BorderLayout.CENTER);
+    scrollPrincipal.setHorizontalScrollBarPolicy(
+            JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+    );
 
-        JScrollPane scrollPrincipal = new JScrollPane(pnlPrincipal);
+    scrollPrincipal.setVerticalScrollBarPolicy(
+            JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+    );
 
-        scrollPrincipal.setBorder(null);
-        scrollPrincipal.setHorizontalScrollBarPolicy(
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
-        );
-        scrollPrincipal.setVerticalScrollBarPolicy(
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
-        );
+    add(scrollPrincipal, BorderLayout.CENTER);
+}
 
-        add(scrollPrincipal, BorderLayout.CENTER);
-    }
 
-    // =====================================================
-    // PANEL IZQUIERDO: TRANSACCIONES REALIZADAS
-    // =====================================================
-
-    private JPanel crearPanelListado() {
-
-        JPanel panel = new JPanel(new BorderLayout(0, 10));
-
-        panel.setBackground(FONDO);
-        panel.setBorder(new EmptyBorder(5, 5, 5, 5));
-        panel.setMinimumSize(new Dimension(260, 400));
-
-        panel.add(
-                crearTitulo("Transacciones Realizadas"),
-                BorderLayout.NORTH
-        );
-
-        JPanel contenido = new JPanel(new BorderLayout(0, 10));
-        contenido.setBackground(FONDO);
-
-        // Buscador.
-        JPanel pnlBusqueda = new JPanel(new BorderLayout(6, 0));
-        pnlBusqueda.setBackground(FONDO);
-
-        txtBuscar = new JTextField();
-        txtBuscar.setToolTipText(
-                "Buscar por documento, tipo, descripción o fecha"
-        );
-        txtBuscar.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        txtBuscar.setPreferredSize(new Dimension(100, 35));
-
-        JButton btnFiltrar = crearBoton("Filtrar");
-        btnFiltrar.setPreferredSize(new Dimension(90, 35));
-
-        btnFiltrar.addActionListener(e -> filtrarTransacciones());
-        txtBuscar.addActionListener(e -> filtrarTransacciones());
-
-        pnlBusqueda.add(txtBuscar, BorderLayout.CENTER);
-        pnlBusqueda.add(btnFiltrar, BorderLayout.EAST);
-
-        contenido.add(pnlBusqueda, BorderLayout.NORTH);
-
-        // Tabla principal.
-        String[] columnas = {
-            "N° Doc",
-            "Tipo de transacción",
-            "Descripción",
-            "Fecha",
-            "Monto",
-            "Estatus"
-        };
-
-        tablaTransacciones = crearTabla(columnas, new Object[][]{});
-
-        modeloTransacciones =
-                (DefaultTableModel) tablaTransacciones.getModel();
-
-        ordenadorTransacciones =
-                new TableRowSorter<>(modeloTransacciones);
-
-        tablaTransacciones.setRowSorter(ordenadorTransacciones);
-
-        JScrollPane scrollLista = new JScrollPane(tablaTransacciones);
-        scrollLista.setBorder(
-                BorderFactory.createLineBorder(BORDE)
-        );
-
-        contenido.add(scrollLista, BorderLayout.CENTER);
-
-        panel.add(contenido, BorderLayout.CENTER);
-
-        // Indicadores visuales.
-        pnlTotales = new JPanel(new GridLayout(1, 3, 5, 0));
-        pnlTotales.setBackground(BLANCO);
-        pnlTotales.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(BORDE),
-                        new EmptyBorder(10, 5, 10, 5)
-                )
-        );
-
-        pnlTotales.add(crearIndicador("Débito Acum.", "$0.00"));
-        pnlTotales.add(crearIndicador("Crédito Acum.", "$0.00"));
-        pnlTotales.add(crearIndicador("Balance", "$0.00"));
-
-        panel.add(pnlTotales, BorderLayout.SOUTH);
-
-        return panel;
-    }
-
-    // =====================================================
-    // FILTRAR TRANSACCIONES
-    // =====================================================
-
-    private void filtrarTransacciones() {
-
-        if (ordenadorTransacciones == null) {
-            return;
-        }
-
-        String texto = txtBuscar.getText().trim();
-
-        if (texto.isEmpty()) {
-            ordenadorTransacciones.setRowFilter(null);
-            return;
-        }
-
-        RowFilter<DefaultTableModel, Object> filtro =
-                RowFilter.regexFilter(
-                        "(?i)" + Pattern.quote(texto)
-                );
-
-        ordenadorTransacciones.setRowFilter(filtro);
-    }
-
-    // =====================================================
-    // INDICADORES
-    // =====================================================
-
-    private JPanel crearIndicador(String titulo, String valor) {
-
-        JPanel indicador = new JPanel(new BorderLayout(0, 5));
-
-        indicador.setBackground(BLANCO);
-        indicador.setBorder(new EmptyBorder(2, 3, 2, 3));
-
-        JLabel lblTitulo = new JLabel(titulo, SwingConstants.CENTER);
-        lblTitulo.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        lblTitulo.setForeground(TEXTO);
-
-        JLabel lblValor = new JLabel(valor, SwingConstants.CENTER);
-        lblValor.setFont(new Font("SansSerif", Font.BOLD, 14));
-        lblValor.setForeground(MORADO);
-
-        if (titulo.equals("Balance")) {
-            lblValor.setForeground(new Color(45, 115, 65));
-        }
-
-        indicador.add(lblTitulo, BorderLayout.NORTH);
-        indicador.add(lblValor, BorderLayout.CENTER);
-
-        return indicador;
-    }
 
     // =====================================================
     // PANEL DERECHO: REGISTRO DE TRANSACCIÓN
     // =====================================================
 
-    private JPanel crearPanelRegistro() {
+  
+private JPanel crearPanelRegistro() {
 
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(FONDO);
-        panel.setBorder(new EmptyBorder(5, 5, 5, 5));
+    JPanel panel = new JPanel(new BorderLayout(0, 12));
+    panel.setBackground(FONDO);
+    panel.setBorder(new EmptyBorder(10, 5, 10, 5));
 
-        JLabel lblTitulo = crearTitulo("Registro de Transacción");
-        lblTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+    // TÍTULO
+    JLabel lblTitulo = crearTitulo("Registro de Transacción");
+    lblTitulo.setBorder(new EmptyBorder(0, 0, 5, 0));
 
-        panel.add(lblTitulo);
-        panel.add(Box.createVerticalStrut(10));
+    panel.add(lblTitulo, BorderLayout.NORTH);
 
-        JPanel pnlFormulario = crearContenedor();
-        pnlFormulario.setLayout(new BorderLayout(0, 10));
-        pnlFormulario.setBorder(new EmptyBorder(12, 12, 12, 12));
+    // CONTENEDOR GENERAL DEL FORMULARIO
+    JPanel pnlFormulario = crearContenedor();
+    pnlFormulario.setLayout(new BorderLayout(0, 12));
+    pnlFormulario.setBorder(new EmptyBorder(12, 12, 12, 12));
 
-        pnlFormulario.add(
-                crearFormularioDocumento(),
-                BorderLayout.NORTH
-        );
+    // DATOS GENERALES DEL DOCUMENTO
+    JPanel pnlDatos = crearFormularioDocumento();
+    pnlDatos.setBorder(new EmptyBorder(5, 5, 12, 5));
 
-        pnlFormulario.add(
-                crearPanelMovimientos(),
-                BorderLayout.CENTER
-        );
+    pnlFormulario.add(pnlDatos, BorderLayout.NORTH);
 
-        pnlFormulario.setAlignmentX(Component.LEFT_ALIGNMENT);
-        pnlFormulario.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 550)
-        );
+    // MOVIMIENTOS DE LA TRANSACCIÓN
+    JPanel pnlMovimientos = crearPanelMovimientos();
 
-        panel.add(pnlFormulario);
-        panel.add(Box.createVerticalStrut(12));
+    pnlFormulario.add(pnlMovimientos, BorderLayout.CENTER);
 
-        pnlDetalleCabecera = crearPanelDetalleCabecera();
-        pnlDetalleCabecera.setAlignmentX(Component.LEFT_ALIGNMENT);
+    panel.add(pnlFormulario, BorderLayout.CENTER);
 
-        panel.add(pnlDetalleCabecera);
+    return panel;
+}
 
-        return panel;
-    }
 
     // =====================================================
     // COMBO DE CUENTAS CONTABLES
@@ -469,7 +292,7 @@ public class FrmTransacciones extends JPanel {
 
     private JPanel crearPanelMovimientos() {
 
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        JPanel panel = new JPanel(new BorderLayout(10, 12));
         panel.setBackground(BLANCO);
         panel.setBorder(
                 BorderFactory.createEmptyBorder(10, 10, 10, 10)
@@ -559,6 +382,12 @@ public class FrmTransacciones extends JPanel {
                 (DefaultTableModel) tablaMovimientos.getModel();
 
         JScrollPane scrollTabla = new JScrollPane(tablaMovimientos);
+        
+        // Permitir que la tabla aproveche el espacio disponible.
+        scrollTabla.setPreferredSize(new Dimension(900, 280));
+        scrollTabla.setMinimumSize(new Dimension(400, 160));
+
+        tablaMovimientos.setFillsViewportHeight(true);
 
         scrollTabla.setBorder(
                 BorderFactory.createTitledBorder(
@@ -891,15 +720,7 @@ public class FrmTransacciones extends JPanel {
 
             archivo.guardarTransaccion(cabecera, detallesActuales);
 
-            // Mostrar la transacción en el listado.
-            modeloTransacciones.addRow(new Object[]{
-                numeroDocumento,
-                tipoDocumento,
-                descripcion,
-                fecha,
-                String.format("%.2f", monto),
-                "Pendiente"
-            });
+           
 
             JOptionPane.showMessageDialog(
                     this,
@@ -978,112 +799,6 @@ public class FrmTransacciones extends JPanel {
         txtHora.setText(formatoHora.format(ahora));
     }
 
-    // =====================================================
-    // PANEL DE DETALLE DE CABECERA
-    // =====================================================
-
-    private JPanel crearPanelDetalleCabecera() {
-
-        JPanel panel = crearContenedor();
-        panel.setLayout(new BorderLayout(0, 12));
-        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
-
-        panel.add(
-                crearTitulo("Detalle de cabecera"),
-                BorderLayout.NORTH
-        );
-
-        JPanel pnlInformacion = new JPanel(new GridBagLayout());
-        pnlInformacion.setBackground(BLANCO);
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 6, 5, 10);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        JTextField txtNumero = crearCampo();
-        JTextField txtTipo = crearCampo();
-        JTextField txtFechaDetalle = crearCampo();
-        JTextField txtHoraDetalle = crearCampo();
-        JTextField txtMontoDetalle = crearCampo();
-
-        txtNumero.setEditable(false);
-        txtTipo.setEditable(false);
-        txtFechaDetalle.setEditable(false);
-        txtHoraDetalle.setEditable(false);
-        txtMontoDetalle.setEditable(false);
-
-        txtMontoDetalle.setHorizontalAlignment(SwingConstants.RIGHT);
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "N° Documento:", txtNumero, 0, 0
-        );
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "Tipo Documento:", txtTipo, 2, 0
-        );
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "Fecha:", txtFechaDetalle, 0, 1
-        );
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "Hora:", txtHoraDetalle, 2, 1
-        );
-
-        agregarCampo(
-                pnlInformacion, gbc,
-                "Monto:", txtMontoDetalle, 0, 2
-        );
-
-        String[] columnas = {
-            "Sec.",
-            "Cuenta catálogo",
-            "Descripción",
-            "Débito",
-            "Crédito"
-        };
-
-        JTable tablaDetalle = crearTabla(columnas, new Object[][]{});
-
-        JScrollPane scrollDetalle = new JScrollPane(tablaDetalle);
-        scrollDetalle.setPreferredSize(new Dimension(600, 150));
-        scrollDetalle.setBorder(
-                BorderFactory.createLineBorder(BORDE)
-        );
-
-        JPanel pnlContenido = new JPanel(
-                new BorderLayout(0, 10)
-        );
-
-        pnlContenido.setBackground(BLANCO);
-        pnlContenido.add(pnlInformacion, BorderLayout.NORTH);
-        pnlContenido.add(scrollDetalle, BorderLayout.CENTER);
-
-        panel.add(pnlContenido, BorderLayout.CENTER);
-
-        JPanel pnlTotalesDetalle = new JPanel(
-                new GridLayout(1, 3, 10, 0)
-        );
-
-        pnlTotalesDetalle.setBackground(BLANCO);
-
-        pnlTotalesDetalle.add(crearIndicador("Total Débito", "$0.00"));
-        pnlTotalesDetalle.add(crearIndicador("Total Crédito", "$0.00"));
-        pnlTotalesDetalle.add(crearIndicador("Diferencia", "$0.00"));
-
-        panel.add(pnlTotalesDetalle, BorderLayout.SOUTH);
-
-        panel.setPreferredSize(new Dimension(600, 370));
-        panel.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 400)
-        );
-
-        return panel;
-    }
 
     // =====================================================
     // MÉTODO AUXILIAR PARA DISTRIBUIR CAMPOS
