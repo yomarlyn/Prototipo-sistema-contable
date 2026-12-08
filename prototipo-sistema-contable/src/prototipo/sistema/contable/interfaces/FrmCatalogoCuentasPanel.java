@@ -166,25 +166,47 @@ public class FrmCatalogoCuentasPanel extends JPanel {
     // OBTENER CUENTAS CONTABLES DE TIPO DETALLE
     // =====================================================
 
-    public static java.util.List<String> obtenerCuentasDetalle() {
+    
+public static java.util.List<String> obtenerCuentasDetalle() {
 
-        java.util.List<String> cuentas = new java.util.ArrayList<>();
+    java.util.List<String> cuentas = new java.util.ArrayList<>();
 
-        for (Object[] cuenta : CATALOGO_BASE) {
+    try {
 
-            String tipo = cuenta[2].toString();
+        // Consultar las cuentas directamente desde el archivo TXT.
+        ArchivoCatalogoCuentas archivo = new ArchivoCatalogoCuentas();
 
-            if (tipo.equalsIgnoreCase("Detalle")) {
+        java.util.List<CuentaContable> catalogo =
+                archivo.cargarCuentas();
 
-                String codigo = cuenta[0].toString();
-                String nombre = cuenta[1].toString();
+        // Recorrer las cuentas registradas en el catálogo.
+        for (CuentaContable cuenta : catalogo) {
+
+            // Mostrar solamente cuentas de tipo Detalle y activas.
+            if ("Detalle".equalsIgnoreCase(cuenta.getTipoCuenta())
+                    && "ACTIVO".equalsIgnoreCase(cuenta.getEstado())) {
+
+                String codigo = String.valueOf(cuenta.getNumeroCuenta());
+                String nombre = cuenta.getDescripcion();
 
                 cuentas.add(codigo + " - " + nombre);
             }
         }
 
-        return cuentas;
+    } catch (IOException e) {
+
+        javax.swing.JOptionPane.showMessageDialog(
+                null,
+                "No se pudieron cargar las cuentas contables:\n"
+                + e.getMessage(),
+                "Error",
+                javax.swing.JOptionPane.ERROR_MESSAGE
+        );
+    }
+
+    return cuentas;
 }
+
 
     private static final String[] GRUPOS = {
             "Activo", "Pasivo", "Capital", "Ingresos", "Costos", "Gastos"};

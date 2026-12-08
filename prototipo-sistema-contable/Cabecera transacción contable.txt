@@ -1,1 +1,4 @@
 DOC-001;Doc. Interno;1/12/2025;09:00 AM;Reportar inversión inicial;500000.0;;false
+FACT-1252;Factura de compra;08/12/2026;10:05 AM;Compra Equipos Tecnológicos a crédito;60000.0;;false
+DOC-02;Ajuste contable;08/12/2026;11:13 AM;Creación Fondo Caja Chica;5000.0;;false
+FACT-0125;Recibo de ingreso;08/12/2026;11:14 AM;Reposición Fondo Caja Chica;1500.0;;false

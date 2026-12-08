@@ -437,7 +437,7 @@ private JPanel crearPanelRegistro() {
     }
 
     
-    // =====================================================
+ // =====================================================
 // VALIDAR EL NÚMERO DE DOCUMENTO EN TIEMPO REAL
 // =====================================================
 
@@ -461,6 +461,91 @@ private void configurarValidacionDocumento() {
             validarNumeroDocumento();
         }
     });
+}
+
+     // =====================================================
+    // VALIDAR DATOS ANTES DE AGREGAR
+    // =====================================================
+  
+private boolean validarDatosGenerales() {
+
+    String numeroDocumento = txtNumeroDoc.getText().trim();
+
+    String tipoDocumento = cmbTipoDoc.getSelectedItem() == null
+            ? ""
+            : cmbTipoDoc.getSelectedItem().toString().trim();
+
+    String descripcion = txtDescripcion.getText().trim();
+
+    // Validar número de documento.
+    if (numeroDocumento.isEmpty()) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Introduzca el número del documento."
+        );
+        txtNumeroDoc.requestFocus();
+        return false;
+    }
+
+    // Validar tipo de documento.
+    if (tipoDocumento.isEmpty()
+            || tipoDocumento.equals("Seleccione tipo de documento")) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Seleccione el tipo de documento."
+        );
+        cmbTipoDoc.requestFocus();
+        return false;
+    }
+
+    // Validar descripción.
+    if (descripcion.isEmpty()) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Introduzca una descripción para la transacción."
+        );
+        txtDescripcion.requestFocus();
+        return false;
+    }
+
+    // Evitar el separador que se utiliza en los archivos TXT.
+    if (numeroDocumento.contains(";")
+            || tipoDocumento.contains(";")
+            || descripcion.contains(";")) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Error: los campos no pueden contener punto y coma (;).",
+                "Caracteres no permitidos",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return false;
+    }
+
+    // Verificar que el documento no esté registrado.
+    try {
+        ArchivoTransacciones archivo = new ArchivoTransacciones();
+
+        if (archivo.buscarCabecera(numeroDocumento) != null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Este número de documento ya está registrado."
+            );
+            txtNumeroDoc.requestFocus();
+            return false;
+        }
+
+    } catch (IOException e) {
+        JOptionPane.showMessageDialog(
+                this,
+                "No se pudo verificar el documento:\n" + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+        return false;
+    }
+
+    return true;
 }
 
 // =====================================================
@@ -515,6 +600,10 @@ private void validarNumeroDocumento() {
     // =====================================================
 
     private void agregarDetalle() {
+        
+        if (!validarDatosGenerales()) {
+        return;
+        }
 
         Object seleccion = cmbCuenta.getSelectedItem();
 
@@ -639,21 +728,55 @@ try {
             return;
         }
 
-        if (debito < 0 || credito < 0
-                || (debito == 0 && credito == 0)
-                || (debito > 0 && credito > 0)) {
+       // Validar que los importes no sean negativos.
+if (debito < 0 || credito < 0) {
+    JOptionPane.showMessageDialog(
+            this,
+            "Error: la cantidad no puede ser negativa.",
+            "Cantidad inválida",
+            JOptionPane.WARNING_MESSAGE
+    );
+    return;
+}
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Introduzca un valor en débito o crédito, "
-                    + "pero no en ambos.",
-                    "Validación",
-                    JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
+// Validar que al menos uno de los campos tenga una cantidad.
+if (debito == 0 && credito == 0) {
+    JOptionPane.showMessageDialog(
+            this,
+            "Introduzca una cantidad en débito o crédito.",
+            "Cantidad requerida",
+            JOptionPane.WARNING_MESSAGE
+    );
+    return;
+}
+
+// No permitir cantidades en ambos campos simultáneamente.
+if (debito > 0 && credito > 0) {
+    JOptionPane.showMessageDialog(
+            this,
+            "Introduzca un valor en débito o crédito, pero no en ambos.",
+            "Movimiento inválido",
+            JOptionPane.WARNING_MESSAGE
+    );
+    return;
+}
 
         String comentario = txtComentario.getText().trim();
+        // No permitir el separador utilizado en los archivos TXT.
+if (comentario.contains(";")
+        || comentario.contains("\n")
+        || comentario.contains("\r")) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            "El comentario no puede contener punto y coma (;) ni saltos de línea.",
+            "Comentario inválido",
+            JOptionPane.WARNING_MESSAGE
+    );
+
+    txtComentario.requestFocus();
+    return;
+}
 
         DetalleTransaccion detalle = new DetalleTransaccion(
                 numeroDocumento,
@@ -763,31 +886,8 @@ try {
         String fecha = txtFecha.getText().trim();
         String hora = txtHora.getText().trim();
 
-        if (numeroDocumento.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Introduzca el número del documento."
-            );
-            txtNumeroDoc.requestFocus();
-            return;
-        }
-
-        if (tipoDocumento.isEmpty()
-                || tipoDocumento.equals("Seleccione tipo de documento")) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Seleccione el tipo de documento."
-            );
-            cmbTipoDoc.requestFocus();
-            return;
-        }
-
-        if (descripcion.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Introduzca una descripción para la transacción."
-            );
-            txtDescripcion.requestFocus();
+        // Validar los datos generales de la transacción.
+        if (!validarDatosGenerales()) {
             return;
         }
 
