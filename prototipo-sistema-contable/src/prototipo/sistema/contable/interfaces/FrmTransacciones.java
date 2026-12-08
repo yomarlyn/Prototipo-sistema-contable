@@ -71,6 +71,7 @@ public class FrmTransacciones extends JPanel {
     private JTextField txtFecha;
     private JTextField txtHora;
     private JTextField txtMonto;
+    private JLabel lblEstadoDocumento;
 
     // =====================================================
     // CAMPOS DE LOS MOVIMIENTOS
@@ -106,6 +107,7 @@ public class FrmTransacciones extends JPanel {
         configurarPanel();
         inicializarComponentes();
         establecerFechaYHora();
+        configurarValidacionDocumento();
     }
 
     // =====================================================
@@ -262,6 +264,15 @@ private JPanel crearPanelRegistro() {
         txtFecha.setEditable(false);
         txtHora.setEditable(false);
         txtMonto.setEditable(false);
+        
+        // Etiqueta para indicar el estado del número de documento.
+        lblEstadoDocumento = crearEtiqueta("");
+
+        lblEstadoDocumento.setForeground(new Color(140, 90, 120));
+
+        lblEstadoDocumento.setFont(
+                new Font("SansSerif", Font.BOLD, 12)
+        );
 
         txtMonto.setHorizontalAlignment(SwingConstants.RIGHT);
 
@@ -282,6 +293,12 @@ private JPanel crearPanelRegistro() {
         gbc.gridx = 3;
         gbc.weightx = 1;
         panel.add(txtMonto, gbc);
+        // Mostrar el estado del documento debajo de los campos.
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 4;
+        gbc.weightx = 1;
+        panel.add(lblEstadoDocumento, gbc);
 
         return panel;
     }
@@ -419,6 +436,80 @@ private JPanel crearPanelRegistro() {
         return panel;
     }
 
+    
+    // =====================================================
+// VALIDAR EL NÚMERO DE DOCUMENTO EN TIEMPO REAL
+// =====================================================
+
+private void configurarValidacionDocumento() {
+
+    txtNumeroDoc.getDocument().addDocumentListener(
+            new DocumentListener() {
+
+        @Override
+        public void insertUpdate(DocumentEvent e) {
+            validarNumeroDocumento();
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent e) {
+            validarNumeroDocumento();
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent e) {
+            validarNumeroDocumento();
+        }
+    });
+}
+
+// =====================================================
+// COMPROBAR SI EL DOCUMENTO YA ESTÁ REGISTRADO
+// =====================================================
+
+private void validarNumeroDocumento() {
+
+    String numero = txtNumeroDoc.getText().trim();
+
+    if (numero.isEmpty()) {
+        lblEstadoDocumento.setText("");
+        return;
+    }
+
+    try {
+
+        ArchivoTransacciones archivo = new ArchivoTransacciones();
+
+        CabeceraTransaccion existente =
+                archivo.buscarCabecera(numero);
+
+        if (existente == null) {
+
+            lblEstadoDocumento.setText("Creando");
+
+            lblEstadoDocumento.setForeground(
+                    new Color(140, 90, 120)
+            );
+
+        } else {
+
+            lblEstadoDocumento.setText(
+                    "Este documento ya está registrado."
+            );
+
+            lblEstadoDocumento.setForeground(Color.RED);
+        }
+
+    } catch (IOException e) {
+
+        lblEstadoDocumento.setText(
+                "No se pudo verificar el documento."
+        );
+
+        lblEstadoDocumento.setForeground(Color.RED);
+    }
+}
+    
     // =====================================================
     // AGREGAR UN DETALLE A LA TRANSACCIÓN
     // =====================================================
@@ -494,7 +585,36 @@ private JPanel crearPanelRegistro() {
             txtNumeroDoc.requestFocus();
             return;
         }
+        
+        // Comprobar que el documento todavía no esté registrado.
+try {
 
+    ArchivoTransacciones archivo = new ArchivoTransacciones();
+
+    if (archivo.buscarCabecera(numeroDocumento) != null) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Este número de documento ya está registrado.",
+                "Documento existente",
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        return;
+    }
+
+} catch (IOException e) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            "No se pudo verificar el documento: " + e.getMessage(),
+            "Error",
+            JOptionPane.ERROR_MESSAGE
+    );
+
+    return;
+}
+        
         double debito;
         double credito;
 
