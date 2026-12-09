@@ -1608,7 +1608,7 @@ private void posicionarPanelUsuario() {
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(1, 1, 1)
                 .addComponent(pnlCaracteristicas, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(227, Short.MAX_VALUE))
+                .addContainerGap(223, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout pnlContenidoLayout = new javax.swing.GroupLayout(pnlContenido);
@@ -1660,13 +1660,14 @@ private void posicionarPanelUsuario() {
    
     private void itemTransaccionesActionPerformed(java.awt.event.ActionEvent evt) {
 
-    // Crear el panel de transacciones
-    FrmTransacciones transacciones = new FrmTransacciones();
+    // Crear el panel de transacciones enviando el usuario activo.
+    FrmTransacciones transacciones =
+            new FrmTransacciones(usuarioActual);
 
-    // Mostrarlo dentro del área de contenido
+    // Mostrarlo dentro del área de contenido.
     mostrarEnContenido(transacciones);
 
-    // Mantener seleccionado el botón Movimientos
+    // Mantener seleccionado el botón Movimientos.
     seleccionarBotonMenu(btnMovimientos);
     seleccionarBoton(btnMovimientos);
 }

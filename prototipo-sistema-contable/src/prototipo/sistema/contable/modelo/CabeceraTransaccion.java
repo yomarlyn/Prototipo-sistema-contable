@@ -11,8 +11,12 @@ public class CabeceraTransaccion {
     private double monto;
     private String fechaActualizacion;
     private boolean estatus;
+    private String hechoPor;
 
     // Constructor: recibe todos los datos de la cabecera.
+   
+    // Constructor original: se conserva para no afectar
+    // las partes del proyecto que todavía lo utilizan.
     public CabeceraTransaccion(
             String numeroDocumento,
             String tipoDocumento,
@@ -23,6 +27,31 @@ public class CabeceraTransaccion {
             String fechaActualizacion,
             boolean estatus) {
 
+        this(
+                numeroDocumento,
+                tipoDocumento,
+                fecha,
+                hora,
+                descripcion,
+                monto,
+                fechaActualizacion,
+                estatus,
+                ""
+        );
+    }
+
+    // Nuevo constructor: incluye el usuario que realizó la transacción.
+    public CabeceraTransaccion(
+            String numeroDocumento,
+            String tipoDocumento,
+            String fecha,
+            String hora,
+            String descripcion,
+            double monto,
+            String fechaActualizacion,
+            boolean estatus,
+            String hechoPor) {
+
         this.numeroDocumento = numeroDocumento;
         this.tipoDocumento = tipoDocumento;
         this.fecha = fecha;
@@ -31,7 +60,9 @@ public class CabeceraTransaccion {
         this.monto = monto;
         this.fechaActualizacion = fechaActualizacion;
         this.estatus = estatus;
+        this.hechoPor = hechoPor;
     }
+
 
     public String getNumeroDocumento() {
         return numeroDocumento;
@@ -96,5 +127,9 @@ public class CabeceraTransaccion {
     public void setEstatus(boolean estatus) {
         this.estatus = estatus;
     }
+    
+    public String getHechoPor() {
+    return hechoPor;
+}
 }
 

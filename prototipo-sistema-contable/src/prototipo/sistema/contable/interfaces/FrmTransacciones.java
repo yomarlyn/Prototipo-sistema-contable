@@ -33,10 +33,12 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
+import prototipo.sistema.contable.modelo.Usuario;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.SwingUtilities;
 
 import prototipo.sistema.contable.datos.ArchivoTransacciones;
 import prototipo.sistema.contable.modelo.CabeceraTransaccion;
@@ -72,6 +74,8 @@ public class FrmTransacciones extends JPanel {
     private JTextField txtHora;
     private JTextField txtMonto;
     private JLabel lblEstadoDocumento;
+    private JTextField txtHechoPor;
+private Usuario usuarioActual;
 
     // =====================================================
     // CAMPOS DE LOS MOVIMIENTOS
@@ -82,9 +86,17 @@ public class FrmTransacciones extends JPanel {
     private JTextField txtCredito;
     private JTextField txtComentario;
     private JButton btnAgregar;
+    private JButton btnGuardar;
+    private JButton btnEliminar;
+    private JButton btnCancelarEdicion;
+
+    // Control de edición de movimientos.
+    private boolean editandoDetalle = false;
+    private int indiceDetalleEditando = -1;
 
     private JTable tablaMovimientos;
     private DefaultTableModel modeloDetalles;
+    private String numeroDocumentoCargado = "";
 
     // =====================================================
     // LISTADO DE TRANSACCIONES
@@ -98,17 +110,33 @@ public class FrmTransacciones extends JPanel {
             new ArrayList<>();
 
     private int secuenciaActual = 1;
+    
+    // Indica si se está cargando un documento desde los archivos.
+    private boolean cargandoDocumento = false;
+
+    // Indica si el documento encontrado ya existe.
+    private boolean documentoExistente = false;
+
+    // Indica si el documento está procesado y bloqueado.
+    private boolean documentoBloqueado = false;
 
     // =====================================================
     // CONSTRUCTOR
     // =====================================================
 
     public FrmTransacciones() {
-        configurarPanel();
-        inicializarComponentes();
-        establecerFechaYHora();
-        configurarValidacionDocumento();
-    }
+    this(null);
+}
+
+public FrmTransacciones(Usuario usuario) {
+
+    this.usuarioActual = usuario;
+
+    configurarPanel();
+    inicializarComponentes();
+    establecerFechaYHora();
+    configurarValidacionDocumento();
+}
 
     // =====================================================
     // CONFIGURACIÓN DEL PANEL
@@ -260,6 +288,11 @@ private JPanel crearPanelRegistro() {
         txtFecha = crearCampo();
         txtHora = crearCampo();
         txtMonto = crearCampo();
+        
+        txtHechoPor = crearCampo();
+txtHechoPor.setEditable(false);
+txtHechoPor.setFocusable(false);
+txtHechoPor.setText(obtenerUsuarioActual());
 
         txtFecha.setEditable(false);
         txtHora.setEditable(false);
@@ -294,15 +327,35 @@ private JPanel crearPanelRegistro() {
         gbc.weightx = 1;
         panel.add(txtMonto, gbc);
         // Mostrar el estado del documento debajo de los campos.
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.gridwidth = 4;
-        gbc.weightx = 1;
-        panel.add(lblEstadoDocumento, gbc);
+        // Mostrar quién realizó la transacción.
+agregarCampo(
+        panel,
+        gbc,
+        "Hecho por:",
+        txtHechoPor,
+        0,
+        3
+);
+
+// Mostrar el estado del documento debajo de los campos.
+gbc.gridx = 0;
+gbc.gridy = 4;
+gbc.gridwidth = 4;
+gbc.weightx = 1;
+panel.add(lblEstadoDocumento, gbc);
 
         return panel;
     }
 
+    private String obtenerUsuarioActual() {
+
+    if (usuarioActual == null) {
+        return "";
+    }
+
+    return usuarioActual.getUsuario();
+}
+    
     // =====================================================
     // PANEL PARA AGREGAR MOVIMIENTOS
     // =====================================================
@@ -371,9 +424,18 @@ private JPanel crearPanelRegistro() {
         gbc.gridx = 1;
         panelCampos.add(txtCredito, gbc);
 
-        // Botón agregar.
+        // Botón para agregar o actualizar movimientos.
         btnAgregar = crearBoton(" + Agregar");
         btnAgregar.addActionListener(e -> agregarDetalle());
+
+        // Botón para eliminar el movimiento seleccionado.
+        btnEliminar = crearBoton("Eliminar");
+        btnEliminar.addActionListener(e -> eliminarDetalle());
+
+        // Botón para cancelar una edición.
+        btnCancelarEdicion = crearBoton("Cancelar");
+        btnCancelarEdicion.addActionListener(e -> cancelarEdicionDetalle());
+        btnCancelarEdicion.setVisible(false);
 
         gbc.gridx = 0;
         gbc.gridy = 4;
@@ -382,10 +444,21 @@ private JPanel crearPanelRegistro() {
         gbc.anchor = GridBagConstraints.CENTER;
         gbc.fill = GridBagConstraints.NONE;
 
-        panelCampos.add(btnAgregar, gbc);
+        JPanel panelBotonesDetalle = new JPanel(
+                new FlowLayout(FlowLayout.CENTER, 8, 0)
+        );
+
+        panelBotonesDetalle.setBackground(BLANCO);
+
+        panelBotonesDetalle.add(btnAgregar);
+        panelBotonesDetalle.add(btnEliminar);
+        panelBotonesDetalle.add(btnCancelarEdicion);
+
+        panelCampos.add(panelBotonesDetalle, gbc);
 
         // Tabla de movimientos.
         String[] columnas = {
+            "N° Doc.",
             "Secuencia",
             "Cuenta",
             "Débito",
@@ -397,6 +470,16 @@ private JPanel crearPanelRegistro() {
 
         modeloDetalles =
                 (DefaultTableModel) tablaMovimientos.getModel();
+        
+        // Detectar la selección de un movimiento.
+tablaMovimientos.getSelectionModel().addListSelectionListener(e -> {
+
+    if (!e.getValueIsAdjusting()
+            && tablaMovimientos.getSelectedRow() != -1) {
+
+        cargarDetalleSeleccionado();
+    }
+});
 
         JScrollPane scrollTabla = new JScrollPane(tablaMovimientos);
         
@@ -420,7 +503,7 @@ private JPanel crearPanelRegistro() {
 
         panelBotones.setBackground(BLANCO);
 
-        JButton btnGuardar = crearBoton("Guardar");
+        btnGuardar = crearBoton("Guardar");
         JButton btnLimpiar = crearBoton("Limpiar");
 
         btnGuardar.addActionListener(e -> guardarTransaccion());
@@ -526,11 +609,17 @@ private boolean validarDatosGenerales() {
     try {
         ArchivoTransacciones archivo = new ArchivoTransacciones();
 
-        if (archivo.buscarCabecera(numeroDocumento) != null) {
+        CabeceraTransaccion existente = archivo.buscarCabecera(numeroDocumento);
+
+        if (existente != null
+                && !(documentoExistente
+                && numeroDocumento.equalsIgnoreCase(numeroDocumentoCargado))) {
+
             JOptionPane.showMessageDialog(
                     this,
                     "Este número de documento ya está registrado."
             );
+
             txtNumeroDoc.requestFocus();
             return false;
         }
@@ -549,10 +638,14 @@ private boolean validarDatosGenerales() {
 }
 
 // =====================================================
-// COMPROBAR SI EL DOCUMENTO YA ESTÁ REGISTRADO
+// BUSCAR Y CARGAR UNA TRANSACCIÓN EXISTENTE
 // =====================================================
 
 private void validarNumeroDocumento() {
+
+    if (cargandoDocumento) {
+        return;
+    }
 
     String numero = txtNumeroDoc.getText().trim();
 
@@ -565,41 +658,454 @@ private void validarNumeroDocumento() {
 
         ArchivoTransacciones archivo = new ArchivoTransacciones();
 
-        CabeceraTransaccion existente =
+        CabeceraTransaccion cabecera =
                 archivo.buscarCabecera(numero);
 
-        if (existente == null) {
+        if (cabecera == null) {
 
-            lblEstadoDocumento.setText("Creando");
+            // Si se había cargado otro documento, limpiar sus datos.
+            if (documentoExistente
+                    && !numero.equalsIgnoreCase(numeroDocumentoCargado)) {
 
-            lblEstadoDocumento.setForeground(
-                    new Color(140, 90, 120)
-            );
+                limpiarDatosCargados();
+            }
 
-        } else {
+            documentoExistente = false;
+            documentoBloqueado = false;
+            numeroDocumentoCargado = "";
 
-            lblEstadoDocumento.setText(
-                    "Este documento ya está registrado."
-            );
+            lblEstadoDocumento.setText("Documento nuevo");
+            lblEstadoDocumento.setForeground(BOTON);
 
-            lblEstadoDocumento.setForeground(Color.RED);
+            bloquearFormulario(false);
+
+            return;
+        }
+
+        // Evitar cargar repetidamente el mismo documento.
+        if (documentoExistente
+                && numero.equalsIgnoreCase(numeroDocumentoCargado)) {
+            return;
+        }
+
+        SwingUtilities.invokeLater(() -> {
+    try {
+        ArchivoTransacciones archivoActual =
+                new ArchivoTransacciones();
+
+        CabeceraTransaccion cabeceraActual =
+                archivoActual.buscarCabecera(numero);
+
+        if (cabeceraActual != null) {
+            cargarTransaccion(cabeceraActual, archivoActual);
         }
 
     } catch (IOException e) {
 
+        JOptionPane.showMessageDialog(
+                this,
+                "Error al cargar la transacción:\n" + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+});
+        
+    } catch (IOException e) {
+
         lblEstadoDocumento.setText(
-                "No se pudo verificar el documento."
+                "No se pudo consultar el documento."
         );
 
         lblEstadoDocumento.setForeground(Color.RED);
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Error al buscar la transacción:\n" + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
     }
 }
+
+// =====================================================
+// CARGAR LOS DATOS DE UNA TRANSACCIÓN
+// =====================================================
+
+private void cargarTransaccion(
+        CabeceraTransaccion cabecera,
+        ArchivoTransacciones archivo) throws IOException {
+
+    cargandoDocumento = true;
+
+    try {
+
+        // Cargar los datos de la cabecera.
+        txtNumeroDoc.setText(cabecera.getNumeroDocumento());
+
+        cmbTipoDoc.setSelectedItem(cabecera.getTipoDocumento());
+
+        txtDescripcion.setText(cabecera.getDescripcion());
+        txtHechoPor.setText(cabecera.getHechoPor());
+        txtFecha.setText(cabecera.getFecha());
+
+        txtHora.setText(cabecera.getHora());
+
+        txtMonto.setText(String.format("%.2f", cabecera.getMonto()));
+
+        // Limpiar los movimientos anteriores.
+        detallesActuales.clear();
+        modeloDetalles.setRowCount(0);
+        
+        // Restablecer el modo de edición de movimientos.
+        editandoDetalle = false;
+        indiceDetalleEditando = -1;
+
+        btnAgregar.setText(" + Agregar");
+        btnEliminar.setEnabled(true);
+        btnCancelarEdicion.setVisible(false);
+
+        tablaMovimientos.clearSelection();
+
+        // Buscar los detalles asociados al documento.
+        List<DetalleTransaccion> detalles =
+                archivo.buscarDetalles(cabecera.getNumeroDocumento());
+
+        int mayorSecuencia = 0;
+
+        for (DetalleTransaccion detalle : detalles) {
+
+            detallesActuales.add(detalle);
+
+            mayorSecuencia = Math.max(
+                    mayorSecuencia,
+                    detalle.getSecuencia()
+            );
+
+            // Buscar el nombre de la cuenta en el combo.
+            String cuentaTexto =
+                    obtenerTextoCuenta(detalle.getNumeroCuenta());
+
+            modeloDetalles.addRow(new Object[]{
+                detalle.getNumeroDocumento(),
+                detalle.getSecuencia(),
+                cuentaTexto,
+                String.format("%.2f", detalle.getDebito()),
+                String.format("%.2f", detalle.getCredito()),
+                detalle.getComentario()
+            });
+        }
+
+        // La siguiente secuencia continúa después de la última.
+        secuenciaActual = mayorSecuencia + 1;
+
+        documentoExistente = true;
+
+        documentoBloqueado = cabecera.isEstatus();
+
+        numeroDocumentoCargado = cabecera.getNumeroDocumento();
+
+        if (documentoBloqueado) {
+
+            lblEstadoDocumento.setText("Documento procesado - Solo lectura");
+
+            lblEstadoDocumento.setForeground(Color.RED);
+
+        } else {
+
+            lblEstadoDocumento.setText("Documento pendiente - Puede modificarse");
+
+            lblEstadoDocumento.setForeground(BOTON);
+        }
+
+        bloquearFormulario(documentoBloqueado);
+
+    } finally {
+
+        cargandoDocumento = false;
+    }
+}
+
+
+    // =====================================================
+    // CARGAR UN MOVIMIENTO SELECCIONADO PARA EDITAR
+    // =====================================================
+
+    private void cargarDetalleSeleccionado() {
+
+        if (documentoBloqueado || editandoDetalle) {
+            return;
+        }
+
+        int fila = tablaMovimientos.getSelectedRow();
+
+        if (fila == -1) {
+            return;
+        }
+
+        // Convertir la fila de la tabla al índice del modelo.
+        int indice = tablaMovimientos.convertRowIndexToModel(fila);
+
+        if (indice < 0 || indice >= detallesActuales.size()) {
+            return;
+        }
+
+        DetalleTransaccion detalle = detallesActuales.get(indice);
+
+        // Seleccionar la cuenta correspondiente.
+        String cuentaTexto =
+                obtenerTextoCuenta(detalle.getNumeroCuenta());
+
+        cmbCuenta.setSelectedItem(cuentaTexto);
+
+        // Cargar los importes y el comentario.
+        txtDebito.setText(String.valueOf(detalle.getDebito()));
+        txtCredito.setText(String.valueOf(detalle.getCredito()));
+        txtComentario.setText(detalle.getComentario());
+
+        // Activar el modo de edición.
+        editandoDetalle = true;
+        indiceDetalleEditando = indice;
+
+        btnAgregar.setText("Actualizar");
+        btnEliminar.setEnabled(false);
+        btnCancelarEdicion.setVisible(true);
+    }
+
+    // =====================================================
+    // CANCELAR LA EDICIÓN DE UN MOVIMIENTO
+    // =====================================================
+
+    private void cancelarEdicionDetalle() {
+
+        editandoDetalle = false;
+        indiceDetalleEditando = -1;
+
+        limpiarCamposDetalle();
+
+        btnAgregar.setText(" + Agregar");
+        btnEliminar.setEnabled(true);
+        btnCancelarEdicion.setVisible(false);
+
+        tablaMovimientos.clearSelection();
+    }
+
+    
+    // =====================================================
+    // ELIMINAR UN MOVIMIENTO SELECCIONADO
+    // =====================================================
+
+    private void eliminarDetalle() {
+
+        if (documentoBloqueado) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No se pueden eliminar movimientos de un documento procesado."
+            );
+            return;
+        }
+
+        int fila = tablaMovimientos.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Seleccione un movimiento de la tabla.",
+                    "Movimiento no seleccionado",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int confirmar = JOptionPane.showConfirmDialog(
+                this,
+                "¿Está seguro de que desea eliminar este movimiento?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirmar != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        int indice = tablaMovimientos.convertRowIndexToModel(fila);
+
+        // Eliminar de la lista temporal.
+        detallesActuales.remove(indice);
+
+        // Eliminar de la tabla.
+        modeloDetalles.removeRow(indice);
+
+        // Actualizar el monto.
+        actualizarMonto();
+
+        // Recalcular la siguiente secuencia.
+        secuenciaActual = 1;
+
+        for (DetalleTransaccion detalle : detallesActuales) {
+            detalle.setSecuencia(secuenciaActual);
+            secuenciaActual++;
+        }
+
+        // Actualizar la secuencia visible en la tabla.
+        for (int i = 0; i < detallesActuales.size(); i++) {
+
+            modeloDetalles.setValueAt(
+                    detallesActuales.get(i).getSecuencia(),
+                    i,
+                    1
+            );
+        }
+
+        limpiarCamposDetalle();
+
+        tablaMovimientos.clearSelection();
+
+        JOptionPane.showMessageDialog(
+                this,
+                "El movimiento fue eliminado correctamente."
+        );
+    }
+
+    
+    // =====================================================
+    // LIMPIAR LOS CAMPOS DEL DETALLE
+    // =====================================================
+
+    private void limpiarCamposDetalle() {
+
+        txtDebito.setText("");
+        txtCredito.setText("");
+        txtComentario.setText("");
+
+        if (cmbCuenta.getItemCount() > 0) {
+            cmbCuenta.setSelectedIndex(0);
+        }
+
+        txtDebito.setEnabled(true);
+        txtCredito.setEnabled(true);
+    }
+
+
+// =====================================================
+// OBTENER EL TEXTO DE UNA CUENTA PARA MOSTRARLA EN LA TABLA
+// =====================================================
+
+private String obtenerTextoCuenta(int numeroCuenta) {
+
+    String numeroBuscado = String.valueOf(numeroCuenta);
+
+    for (int i = 0; i < cmbCuenta.getItemCount(); i++) {
+
+        String cuenta = cmbCuenta.getItemAt(i);
+
+        String numero = cuenta.split("\\s*-\\s*")[0].trim();
+
+        if (numero.equals(numeroBuscado)) {
+            return cuenta;
+        }
+    }
+
+    // Si la cuenta ya no aparece en el catálogo,
+    // mostrar al menos su número.
+    return numeroBuscado;
+}
+
+// =====================================================
+// BLOQUEAR O HABILITAR LOS CAMPOS DEL FORMULARIO
+// =====================================================
+
+private void bloquearFormulario(boolean bloquear) {
+
+    // El número de documento siempre permanece habilitado
+    // para poder buscar otro registro.
+
+    cmbTipoDoc.setEnabled(!bloquear);
+
+    txtDescripcion.setEditable(!bloquear);
+
+    txtFecha.setEnabled(!bloquear);
+    txtHora.setEnabled(!bloquear);
+    txtMonto.setEnabled(!bloquear);
+
+    cmbCuenta.setEnabled(!bloquear);
+
+    txtDebito.setEditable(!bloquear);
+    txtCredito.setEditable(!bloquear);
+    txtComentario.setEditable(!bloquear);
+
+    btnAgregar.setEnabled(!bloquear);
+    btnGuardar.setEnabled(!bloquear);
+    btnEliminar.setEnabled(!bloquear);
+    btnCancelarEdicion.setEnabled(!bloquear);
+
+    // Los botones de guardar y limpiar.
+    // Limpiar permanece disponible.
+    // Guardar solo se habilita cuando se puede modificar.
+    // (Se controla mediante el botón de guardar).
+}
+
+// =====================================================
+// LIMPIAR LOS DATOS CARGADOS SIN BORRAR EL NÚMERO ESCRITO
+// =====================================================
+
+private void limpiarDatosCargados() {
+
+    cargandoDocumento = true;
+
+    try {
+
+        cmbTipoDoc.setSelectedIndex(0);
+
+        txtDescripcion.setText("");
+        txtHechoPor.setText(obtenerUsuarioActual());
+
+        establecerFechaYHora();
+
+        txtMonto.setText("");
+
+        txtDebito.setText("");
+        txtCredito.setText("");
+        txtComentario.setText("");
+
+        cmbCuenta.setSelectedIndex(0);
+
+        detallesActuales.clear();
+
+        secuenciaActual = 1;
+
+        modeloDetalles.setRowCount(0);
+
+        documentoExistente = false;
+        documentoBloqueado = false;
+        numeroDocumentoCargado = "";
+
+    } finally {
+
+        cargandoDocumento = false;
+    }
+}
+
     
     // =====================================================
     // AGREGAR UN DETALLE A LA TRANSACCIÓN
     // =====================================================
 
     private void agregarDetalle() {
+        
+        // No permitir modificaciones si el documento está cerrado.
+        if (documentoBloqueado) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No se pueden modificar movimientos de un documento procesado.",
+                    "Documento cerrado",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
         
         if (!validarDatosGenerales()) {
         return;
@@ -676,33 +1182,6 @@ private void validarNumeroDocumento() {
         }
         
         // Comprobar que el documento todavía no esté registrado.
-try {
-
-    ArchivoTransacciones archivo = new ArchivoTransacciones();
-
-    if (archivo.buscarCabecera(numeroDocumento) != null) {
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Este número de documento ya está registrado.",
-                "Documento existente",
-                JOptionPane.WARNING_MESSAGE
-        );
-
-        return;
-    }
-
-} catch (IOException e) {
-
-    JOptionPane.showMessageDialog(
-            this,
-            "No se pudo verificar el documento: " + e.getMessage(),
-            "Error",
-            JOptionPane.ERROR_MESSAGE
-    );
-
-    return;
-}
         
         double debito;
         double credito;
@@ -787,17 +1266,46 @@ if (comentario.contains(";")
                 comentario
         );
 
-        detallesActuales.add(detalle);
+        
+        if (editandoDetalle) {
 
-        modeloDetalles.addRow(new Object[]{
-            secuenciaActual,
-            textoCuenta,
-            String.format("%.2f", debito),
-            String.format("%.2f", credito),
-            comentario
-        });
+            // Conservar la secuencia original del movimiento.
+            detalle.setSecuencia(
+                    detallesActuales.get(indiceDetalleEditando).getSecuencia()
+            );
 
-        secuenciaActual++;
+            // Sustituir el movimiento anterior.
+            detallesActuales.set(indiceDetalleEditando, detalle);
+
+            // Actualizar la fila correspondiente.
+            modeloDetalles.setValueAt(numeroDocumento, indiceDetalleEditando, 0);
+            modeloDetalles.setValueAt(detalle.getSecuencia(), indiceDetalleEditando, 1);
+            modeloDetalles.setValueAt(textoCuenta, indiceDetalleEditando, 2);
+            modeloDetalles.setValueAt(String.format("%.2f", debito), indiceDetalleEditando, 3);
+            modeloDetalles.setValueAt(String.format("%.2f", credito), indiceDetalleEditando, 4);
+            modeloDetalles.setValueAt(comentario, indiceDetalleEditando, 5);
+
+            cancelarEdicionDetalle();
+
+        } else {
+
+            // Agregar un movimiento nuevo.
+            detallesActuales.add(detalle);
+
+            modeloDetalles.addRow(new Object[]{
+                numeroDocumento,
+                secuenciaActual,
+                textoCuenta,
+                String.format("%.2f", debito),
+                String.format("%.2f", credito),
+                comentario
+            });
+
+            secuenciaActual++;
+
+            limpiarCamposDetalle();
+        }
+
 
         // Actualizar el monto de la cabecera.
         actualizarMonto();
@@ -876,6 +1384,18 @@ if (comentario.contains(";")
     // =====================================================
 
     private void guardarTransaccion() {
+        
+        if (documentoBloqueado) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            "No se puede guardar una transacción que ya fue procesada.",
+            "Documento cerrado",
+            JOptionPane.WARNING_MESSAGE
+    );
+
+    return;
+}
 
         String numeroDocumento = txtNumeroDoc.getText().trim();
         String tipoDocumento = cmbTipoDoc.getSelectedItem() == null
@@ -922,46 +1442,67 @@ if (comentario.contains(";")
         // El monto de la cabecera corresponde al total del débito.
         double monto = totalDebito;
 
-        try {
+        
+try {
 
-            // La transacción queda pendiente de procesamiento.
-            CabeceraTransaccion cabecera = new CabeceraTransaccion(
-                    numeroDocumento,
-                    tipoDocumento,
-                    fecha,
-                    hora,
-                    descripcion,
-                    monto,
-                    "",
-                    false
-            );
+   CabeceraTransaccion cabecera = new CabeceraTransaccion(
+        numeroDocumento,
+        tipoDocumento,
+        fecha,
+        hora,
+        descripcion,
+        monto,
+        "",
+        false,
+        obtenerUsuarioActual()
+);
 
-            ArchivoTransacciones archivo = new ArchivoTransacciones();
+    ArchivoTransacciones archivo = new ArchivoTransacciones();
 
-            archivo.guardarTransaccion(cabecera, detallesActuales);
+    // Si el documento ya existe, actualizamos sus datos.
+    if (documentoExistente) {
 
-           
+        archivo.actualizarTransaccion(
+                cabecera,
+                detallesActuales
+        );
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "La transacción se guardó correctamente.\n"
-                    + "Quedó pendiente para el cierre diario.",
-                    "Transacción guardada",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+        JOptionPane.showMessageDialog(
+                this,
+                "La transacción se actualizó correctamente.",
+                "Transacción actualizada",
+                JOptionPane.INFORMATION_MESSAGE
+        );
 
-            limpiarTransaccion();
+    } else {
 
-        } catch (IOException e) {
+        // Si es un documento nuevo, lo registramos.
+        archivo.guardarTransaccion(
+                cabecera,
+                detallesActuales
+        );
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "No se pudo guardar la transacción:\n"
-                    + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
+        JOptionPane.showMessageDialog(
+                this,
+                "La transacción se guardó correctamente.\n"
+                + "Quedó pendiente para el cierre diario.",
+                "Transacción guardada",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    limpiarTransaccion();
+
+} catch (IOException e) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            "No se pudo guardar la transacción:\n" + e.getMessage(),
+            "Error",
+            JOptionPane.ERROR_MESSAGE
+    );
+}
+
     }
 
     // =====================================================
@@ -973,7 +1514,7 @@ if (comentario.contains(";")
         txtNumeroDoc.setText("");
         cmbTipoDoc.setSelectedIndex(0);
         txtDescripcion.setText("");
-
+        txtHechoPor.setText(obtenerUsuarioActual());
         establecerFechaYHora();
 
         txtMonto.setText("");
@@ -995,6 +1536,34 @@ if (comentario.contains(";")
 
         // Limpiar la tabla.
         modeloDetalles.setRowCount(0);
+        
+        // Restablecer el modo de edición de movimientos.
+        editandoDetalle = false;
+        indiceDetalleEditando = -1;
+
+        btnAgregar.setText(" + Agregar");
+        btnEliminar.setEnabled(true);
+        btnCancelarEdicion.setVisible(false);
+
+        tablaMovimientos.clearSelection();
+        
+        
+    // Reiniciar el estado del documento.
+    documentoExistente = false;
+    documentoBloqueado = false;
+    numeroDocumentoCargado = "";
+
+    // Reiniciar el estado de edición de movimientos.
+    editandoDetalle = false;
+    indiceDetalleEditando = -1;
+
+    // Restablecer el mensaje de estado.
+    lblEstadoDocumento.setText("Documento nuevo");
+    lblEstadoDocumento.setForeground(BOTON);
+
+    // Dejar disponible el formulario para una nueva transacción.
+    bloquearFormulario(false);
+
     }
 
     // =====================================================

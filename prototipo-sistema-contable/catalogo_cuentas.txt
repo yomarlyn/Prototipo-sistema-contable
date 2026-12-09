@@ -1,12 +1,12 @@
-1;Activos;General;1;0;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-11;Activos Circulantes;General;2;1;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-1101;Efectivo en Caja;General;3;11;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-11011;Caja Chica;Detalle;4;1101;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-1102;Efectivo en Bancos;General;3;11;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-11021;Banco Popular Dominicano;Detalle;4;1102;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+1;Activos;General;1;0;Activo;29/11/2026;07:06 PM;506000.0;6000.0;500000.0;ACTIVO
+11;Activos Circulantes;General;2;1;Activo;29/11/2026;07:06 PM;506000.0;6000.0;500000.0;ACTIVO
+1101;Efectivo en Caja;General;3;11;Activo;29/11/2026;07:06 PM;6000.0;0.0;6000.0;ACTIVO
+11011;Caja Chica;Detalle;4;1101;Activo;29/11/2026;07:06 PM;6000.0;0.0;6000.0;ACTIVO
+1102;Efectivo en Bancos;General;3;11;Activo;29/11/2026;07:06 PM;500000.0;6000.0;494000.0;ACTIVO
+11021;Banco Popular Dominicano;Detalle;4;1102;Activo;29/11/2026;07:06 PM;500000.0;5000.0;495000.0;ACTIVO
 11022;Banco BHD;Detalle;4;1102;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 11023;Banco Santa Cruz;Detalle;4;1102;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-11025;Cuenta de Nómina;Detalle;4;1102;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+11025;Cuenta de Nómina;Detalle;4;1102;Activo;29/11/2026;07:06 PM;0.0;1000.0;-1000.0;ACTIVO
 11026;Cuenta de Ahorros;Detalle;4;1102;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 1103;Fondos en Caja;General;3;11;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 11031;Fondo para Caja Registradora;Detalle;4;1103;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
@@ -90,9 +90,9 @@
 210602;Otras Cuentas por Pagar;Detalle;4;2106;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 22;Pasivos a Largo Plazo;General;2;2;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 2201;Documentos por Pagar;Detalle;3;22;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-3;Capital;General;1;0;Capital;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-31;Capital Invertido;General;2;3;Capital;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-3101;Capital Social;Detalle;3;31;Capital;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+3;Capital;General;1;0;Capital;29/11/2026;07:06 PM;0.0;500000.0;500000.0;ACTIVO
+31;Capital Invertido;General;2;3;Capital;29/11/2026;07:06 PM;0.0;500000.0;500000.0;ACTIVO
+3101;Capital Social;Detalle;3;31;Capital;29/11/2026;07:06 PM;0.0;500000.0;500000.0;ACTIVO
 3102;Dividendos;Detalle;3;31;Capital;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 32;Utilidades del Periodo;General;2;3;Capital;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 3201;Utilidades Retenidas;Detalle;3;32;Capital;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO

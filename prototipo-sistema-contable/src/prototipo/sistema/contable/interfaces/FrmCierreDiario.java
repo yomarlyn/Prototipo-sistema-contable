@@ -16,6 +16,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
+import java.io.IOException;
+import prototipo.sistema.contable.datos.ArchivoTransacciones;
+import javax.swing.JOptionPane;
 
 import com.toedter.calendar.JDateChooser;
 import java.awt.Cursor;
@@ -43,6 +46,7 @@ public class FrmCierreDiario extends JPanel {
 
     private JButton btnConsultar;
     private JButton btnProcesar;
+    private boolean validandoFechas = false;
 
     // ==========================================
     // CONSTRUCTOR
@@ -53,21 +57,8 @@ public class FrmCierreDiario extends JPanel {
         configurarPanel();
         inicializarComponentes();
         
-        JButton btnSalir = new JButton("Salir");
-
-        btnSalir.setBackground(new Color(89, 51, 75));
-        btnSalir.setForeground(Color.WHITE);
-        btnSalir.setFocusPainted(false);
-        btnSalir.setBorderPainted(false);
-        btnSalir.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        btnSalir.addActionListener(e -> {
-            java.awt.Window ventana = javax.swing.SwingUtilities.getWindowAncestor(this);
-
-            if (ventana != null) {
-                ventana.dispose();
-            }
-        });
+        configurarValidacionFechas();
+        
 
     }
     
@@ -319,6 +310,65 @@ public class FrmCierreDiario extends JPanel {
         return calendario;
 
     }
+    
+    // ==========================================
+// VALIDAR RANGO DE FECHAS
+// ==========================================
+
+private void configurarValidacionFechas() {
+
+    fechaInicial.addPropertyChangeListener("date", e -> {
+
+        if (!validandoFechas) {
+            validarRangoFechas(true);
+        }
+
+    });
+
+    fechaFinal.addPropertyChangeListener("date", e -> {
+
+        if (!validandoFechas) {
+            validarRangoFechas(false);
+        }
+
+    });
+
+}
+
+// ==========================================
+// COMPROBAR QUE LA FECHA INICIAL
+// NO SEA MAYOR QUE LA FECHA FINAL
+// ==========================================
+
+private void validarRangoFechas(boolean cambioInicial) {
+
+    if (fechaInicial.getDate() == null
+            || fechaFinal.getDate() == null) {
+        return;
+    }
+
+    if (fechaInicial.getDate().after(fechaFinal.getDate())) {
+
+        validandoFechas = true;
+
+        if (cambioInicial) {
+            fechaInicial.setDate(null);
+        } else {
+            fechaFinal.setDate(null);
+        }
+
+        validandoFechas = false;
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "La fecha inicial no puede ser mayor que la fecha final.",
+                "Rango de fechas inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+        );
+
+    }
+
+}
 
     // ==========================================
     // PANEL DE ACCIONES
@@ -334,11 +384,101 @@ public class FrmCierreDiario extends JPanel {
 
         btnProcesar = crearBoton("Procesar cierre");
 
-        panel.add(btnProcesar);
+btnProcesar.addActionListener(e -> procesarCierre());
+
+panel.add(btnProcesar);
 
         return panel;
 
     }
+    
+    // ==========================================
+// PROCESAR CIERRE DIARIO
+// ==========================================
+
+private void procesarCierre() {
+
+    // Verificar que se hayan seleccionado ambas fechas.
+    if (fechaInicial.getDate() == null
+            || fechaFinal.getDate() == null) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Debe seleccionar la fecha inicial y la fecha final.",
+                "Fechas requeridas",
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        return;
+    }
+
+    // Validar nuevamente el rango antes de procesar.
+    if (fechaInicial.getDate().after(fechaFinal.getDate())) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "La fecha inicial no puede ser mayor que la fecha final.",
+                "Rango inválido",
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        return;
+    }
+
+    // Solicitar confirmación.
+    int confirmar = JOptionPane.showConfirmDialog(
+            this,
+            "¿Está seguro de que desea procesar el cierre "
+            + "del período seleccionado?",
+            "Confirmar cierre diario",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.QUESTION_MESSAGE
+    );
+
+    if (confirmar != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    try {
+
+        ArchivoTransacciones archivo = new ArchivoTransacciones();
+
+        int procesadas = archivo.procesarCierre(
+                fechaInicial.getDate(),
+                fechaFinal.getDate()
+        );
+
+        if (procesadas > 0) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "El cierre diario se realizó correctamente.\n\n"
+                    + "Transacciones procesadas: " + procesadas,
+                    "Cierre completado",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No se encontraron transacciones pendientes "
+                    + "dentro del período seleccionado.",
+                    "Sin transacciones pendientes",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+
+    } catch (IOException e) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "No se pudo procesar el cierre:\n" + e.getMessage(),
+                "Error en el cierre",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
 
     // ==========================================
     // CREAR BOTÓN

@@ -442,7 +442,7 @@ private boolean datosValidos(CuentaContable c) {
     // 10. LIMPIAR LOS DATOS ANTES DE GUARDARLOS
     // =========================================================
 
-    // Evita que los separadores dañen la estructura del archivo.
+    // Evita que los separadores dañen lasolo estructura del archivo.
     private String limpiar(String texto) {
 
         if (texto == null) {
