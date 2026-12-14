@@ -641,7 +641,10 @@ private JPanel crearPanelTransacciones() {
         BorderFactory.createEmptyBorder(20, 25, 20, 25)
     );
 
-    // Título
+    // =================================================
+    // TÍTULO
+    // =================================================
+
     JLabel lblTitulo = new JLabel("Consulta de transacciones");
     lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 22));
     lblTitulo.setForeground(MORADO);
@@ -655,11 +658,15 @@ private JPanel crearPanelTransacciones() {
     JPanel pnlTitulo = new JPanel();
     pnlTitulo.setLayout(new BoxLayout(pnlTitulo, BoxLayout.Y_AXIS));
     pnlTitulo.setBackground(FONDO);
+
     pnlTitulo.add(lblTitulo);
     pnlTitulo.add(Box.createVerticalStrut(5));
     pnlTitulo.add(lblDescripcion);
 
-    // Panel de filtros
+    // =================================================
+    // PANEL DE FILTROS
+    // =================================================
+
     JPanel pnlFiltros = new JPanel(new GridBagLayout());
     pnlFiltros.setBackground(BLANCO);
     pnlFiltros.setBorder(
@@ -674,6 +681,7 @@ private JPanel crearPanelTransacciones() {
     gbc.fill = GridBagConstraints.HORIZONTAL;
 
     // Componentes de filtros
+
     JLabel lblFecha = new JLabel("Fecha específica:");
     JDateChooser txtFecha = crearSelectorFecha();
 
@@ -687,6 +695,7 @@ private JPanel crearPanelTransacciones() {
     JTextField txtDocumento = new JTextField(12);
 
     JLabel lblTipoDocumento = new JLabel("Tipo de documento:");
+
     JComboBox<String> cmbTipoDocumento = new JComboBox<>(
         new String[]{
             "Todos",
@@ -713,6 +722,7 @@ private JPanel crearPanelTransacciones() {
     );
 
     // Primera fila
+
     gbc.gridx = 0;
     gbc.gridy = 0;
     gbc.gridwidth = 1;
@@ -728,6 +738,7 @@ private JPanel crearPanelTransacciones() {
     pnlFiltros.add(txtDocumento, gbc);
 
     // Segunda fila
+
     gbc.gridx = 0;
     gbc.gridy = 1;
     pnlFiltros.add(lblFechaDesde, gbc);
@@ -742,6 +753,7 @@ private JPanel crearPanelTransacciones() {
     pnlFiltros.add(txtFechaHasta, gbc);
 
     // Tercera fila
+
     gbc.gridx = 0;
     gbc.gridy = 2;
     pnlFiltros.add(lblTipoDocumento, gbc);
@@ -749,7 +761,10 @@ private JPanel crearPanelTransacciones() {
     gbc.gridx = 1;
     pnlFiltros.add(cmbTipoDocumento, gbc);
 
-    // Tabla de transacciones
+    // =================================================
+    // TABLA DE TRANSACCIONES
+    // =================================================
+
     String[] columnas = {
         "N.º Documento",
         "Tipo de documento",
@@ -772,22 +787,46 @@ private JPanel crearPanelTransacciones() {
     };
 
     JTable tabla = new JTable(modelo);
+
     tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
     tabla.setRowHeight(28);
 
     tabla.getTableHeader().setFont(
         new Font("Segoe UI", Font.BOLD, 12)
     );
+
     tabla.getTableHeader().setBackground(MORADO);
     tabla.getTableHeader().setForeground(BLANCO);
 
     tabla.setSelectionBackground(new Color(230, 215, 225));
     tabla.setSelectionForeground(TEXTO);
 
-    JScrollPane scroll = new JScrollPane(tabla);
-    scroll.setBorder(BorderFactory.createLineBorder(BORDE));
+    tabla.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
-    // Botones
+    // Scroll interno de la tabla
+
+    JScrollPane scroll = new JScrollPane(tabla);
+
+    scroll.setBorder(
+        BorderFactory.createLineBorder(BORDE)
+    );
+
+    scroll.setHorizontalScrollBarPolicy(
+        JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+    );
+
+    scroll.setVerticalScrollBarPolicy(
+        JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+    );
+
+    // Espacio suficiente para visualizar la tabla
+
+    scroll.setPreferredSize(new Dimension(900, 350));
+
+    // =================================================
+    // BOTONES
+    // =================================================
+
     JButton btnConsultar = new JButton("Consultar");
     JButton btnLimpiar = new JButton("Limpiar");
     JButton btnImprimir = new JButton("Imprimir");
@@ -795,80 +834,29 @@ private JPanel crearPanelTransacciones() {
     estilizarBoton(btnConsultar);
     estilizarBoton(btnLimpiar);
     estilizarBoton(btnImprimir);
-    
+
     // =================================================
-// IMPRESIÓN DEL REPORTE DE TRANSACCIONES
-// =================================================
-
-btnImprimir.addActionListener(e -> {
-
-    StringBuilder criterios = new StringBuilder();
-
-    // Fecha específica
-    if (txtFecha.getDate() != null) {
-        criterios.append("Fecha: ")
-                .append(new SimpleDateFormat("dd/MM/yyyy")
-                        .format(txtFecha.getDate()))
-                .append(" | ");
-    }
-
-    // Rango de fechas
-    if (txtFechaDesde.getDate() != null
-            || txtFechaHasta.getDate() != null) {
-
-        SimpleDateFormat formatoFecha =
-                new SimpleDateFormat("dd/MM/yyyy");
-
-        criterios.append("Desde: ")
-                .append(txtFechaDesde.getDate() == null
-                        ? "No especificada"
-                        : formatoFecha.format(txtFechaDesde.getDate()))
-                .append(" | Hasta: ")
-                .append(txtFechaHasta.getDate() == null
-                        ? "No especificada"
-                        : formatoFecha.format(txtFechaHasta.getDate()))
-                .append(" | ");
-    }
-
-    // Número de documento
-    if (!txtDocumento.getText().trim().isEmpty()) {
-        criterios.append("Documento: ")
-                .append(txtDocumento.getText().trim())
-                .append(" | ");
-    }
-
-    // Tipo de documento
-    if (cmbTipoDocumento.getSelectedIndex() != 0) {
-        criterios.append("Tipo: ")
-                .append(cmbTipoDocumento.getSelectedItem())
-                .append(" | ");
-    }
-
-    if (criterios.length() == 0) {
-        criterios.append("Todos los registros");
-    }
-
-    // Imprimir
-    ImpresionReportes.imprimirTabla(
-            tabla,
-            "REPORTE DE TRANSACCIONES",
-            criterios.toString(),
-            "Movimientos encontrados: " + tabla.getRowCount()
-    );
-
-});
+    // PANEL DE BOTONES
+    // =================================================
 
     JPanel pnlBotones = new JPanel(
         new FlowLayout(FlowLayout.RIGHT, 10, 5)
     );
+
     pnlBotones.setBackground(FONDO);
 
     pnlBotones.add(btnConsultar);
     pnlBotones.add(btnLimpiar);
     pnlBotones.add(btnImprimir);
 
-    // Organización de la pantalla
-    JPanel pnlSuperior = new JPanel(new BorderLayout(10, 12));
+    // =================================================
+    // ORGANIZACIÓN DE LA PANTALLA
+    // =================================================
+
+    JPanel pnlSuperior = new JPanel(
+        new BorderLayout(10, 12)
+    );
+
     pnlSuperior.setBackground(FONDO);
 
     pnlSuperior.add(pnlTitulo, BorderLayout.NORTH);
@@ -900,18 +888,26 @@ btnImprimir.addActionListener(e -> {
         try {
 
             // Obtener los filtros
-            Date fechaEspecifica = normalizarFecha(txtFecha.getDate());
-            Date fechaDesde = normalizarFecha(txtFechaDesde.getDate());
-            Date fechaHasta = normalizarFecha(txtFechaHasta.getDate());
 
-            String documento = txtDocumento.getText().trim();
+            Date fechaEspecifica =
+                normalizarFecha(txtFecha.getDate());
 
-            String tipo = cmbTipoDocumento
-                    .getSelectedItem().toString();
+            Date fechaDesde =
+                normalizarFecha(txtFechaDesde.getDate());
 
+            Date fechaHasta =
+                normalizarFecha(txtFechaHasta.getDate());
+
+            String documento =
+                txtDocumento.getText().trim();
+
+            String tipo =
+                cmbTipoDocumento.getSelectedItem().toString();
 
             // Validar rango de fechas
-            if (fechaDesde != null && fechaHasta != null
+
+            if (fechaDesde != null
+                    && fechaHasta != null
                     && fechaDesde.after(fechaHasta)) {
 
                 JOptionPane.showMessageDialog(
@@ -925,55 +921,64 @@ btnImprimir.addActionListener(e -> {
             }
 
             // Cargar información de los archivos
+
             List<CabeceraTransaccion> cabeceras =
-                    archivo.cargarCabeceras();
+                archivo.cargarCabeceras();
 
             List<DetalleTransaccion> detalles =
-                    archivo.cargarDetalles();
+                archivo.cargarDetalles();
 
             // Recorrer las cabeceras
+
             for (CabeceraTransaccion cabecera : cabeceras) {
 
                 String numeroDocumento =
-                        cabecera.getNumeroDocumento();
+                    cabecera.getNumeroDocumento();
 
                 // Filtro por documento
+
                 boolean coincideDocumento =
-                        documento.isEmpty()
-                        || numeroDocumento.toLowerCase().contains(
-                                documento.toLowerCase()
-                        );
+                    documento.isEmpty()
+                    || numeroDocumento.toLowerCase().contains(
+                        documento.toLowerCase()
+                    );
 
                 // Filtro por tipo de documento
+
                 boolean coincideTipo =
-                        tipo.equalsIgnoreCase("Todos")
-                        || normalizarTipoDocumento(tipo).equals(
-                                normalizarTipoDocumento(
-                                        cabecera.getTipoDocumento()
-                                )
-                        );
+                    tipo.equalsIgnoreCase("Todos")
+                    || normalizarTipoDocumento(tipo).equals(
+                        normalizarTipoDocumento(
+                            cabecera.getTipoDocumento()
+                        )
+                    );
 
                 // Convertir fecha del documento
+
                 Date fechaDocumento = normalizarFecha(
-                        formato.parse(cabecera.getFecha())
+                    formato.parse(cabecera.getFecha())
                 );
 
                 // Filtro por fecha específica
+
                 boolean coincideFecha =
-                        fechaEspecifica == null
-                        || fechaDocumento.equals(fechaEspecifica);
+                    fechaEspecifica == null
+                    || fechaDocumento.equals(fechaEspecifica);
 
                 // Filtro por fecha inicial
+
                 boolean coincideDesde =
-                        fechaDesde == null
-                        || !fechaDocumento.before(fechaDesde);
+                    fechaDesde == null
+                    || !fechaDocumento.before(fechaDesde);
 
                 // Filtro por fecha final
+
                 boolean coincideHasta =
-                        fechaHasta == null
-                        || !fechaDocumento.after(fechaHasta);
+                    fechaHasta == null
+                    || !fechaDocumento.after(fechaHasta);
 
                 // Verificar si cumple todos los filtros
+
                 if (coincideDocumento
                         && coincideTipo
                         && coincideFecha
@@ -981,17 +986,20 @@ btnImprimir.addActionListener(e -> {
                         && coincideHasta) {
 
                     // Determinar el estado
+
                     String estado = cabecera.isEstatus()
-                            ? "Procesada"
-                            : "Pendiente";
+                        ? "Procesada"
+                        : "Pendiente";
 
                     boolean tieneDetalles = false;
 
                     // Buscar los movimientos del documento
+
                     for (DetalleTransaccion detalle : detalles) {
 
                         if (detalle.getNumeroDocumento()
-                                .equalsIgnoreCase(numeroDocumento)) {
+                                .trim()
+                                .equalsIgnoreCase(numeroDocumento.trim())) {
 
                             tieneDetalles = true;
 
@@ -1021,7 +1029,8 @@ btnImprimir.addActionListener(e -> {
                         }
                     }
 
-                    // Mostrar la cabecera aunque no tenga detalles
+                    // Mostrar cabecera aunque no tenga detalles
+
                     if (!tieneDetalles) {
 
                         modelo.addRow(new Object[]{
@@ -1040,6 +1049,7 @@ btnImprimir.addActionListener(e -> {
             }
 
             // Informar si no existen resultados
+
             if (modelo.getRowCount() == 0) {
 
                 JOptionPane.showMessageDialog(
@@ -1087,53 +1097,116 @@ btnImprimir.addActionListener(e -> {
 
         btnConsultar.doClick();
     });
-    
-    // Búsqueda automática al escribir el número de documento.
-javax.swing.event.DocumentListener listenerBusqueda =
-        new javax.swing.event.DocumentListener() {
 
-    @Override
-    public void insertUpdate(
-            javax.swing.event.DocumentEvent e) {
-        btnConsultar.doClick();
-    }
+    // =================================================
+    // IMPRESIÓN DEL REPORTE DE TRANSACCIONES
+    // =================================================
 
-    @Override
-    public void removeUpdate(
-            javax.swing.event.DocumentEvent e) {
-        btnConsultar.doClick();
-    }
+    btnImprimir.addActionListener(e -> {
 
-    @Override
-    public void changedUpdate(
-            javax.swing.event.DocumentEvent e) {
-        btnConsultar.doClick();
-    }
-};
+        StringBuilder criterios = new StringBuilder();
 
-txtDocumento.getDocument().addDocumentListener(listenerBusqueda);
+        // Fecha específica
 
-// Búsqueda automática al seleccionar fechas.
-txtFecha.addPropertyChangeListener("date",
-        e -> btnConsultar.doClick());
+        if (txtFecha.getDate() != null) {
 
-txtFechaDesde.addPropertyChangeListener("date",
-        e -> btnConsultar.doClick());
+            criterios.append("Fecha: ")
+                .append(
+                    new SimpleDateFormat("dd/MM/yyyy")
+                        .format(txtFecha.getDate())
+                )
+                .append(" | ");
+        }
 
-txtFechaHasta.addPropertyChangeListener("date",
-        e -> btnConsultar.doClick());
+        // Rango de fechas
 
-// Búsqueda automática al cambiar el tipo de documento.
-cmbTipoDocumento.addActionListener(
-        e -> btnConsultar.doClick()
-);
+        if (txtFechaDesde.getDate() != null
+                || txtFechaHasta.getDate() != null) {
 
-    // Cargar todas las transacciones al abrir la consulta
+            SimpleDateFormat formatoFecha =
+                new SimpleDateFormat("dd/MM/yyyy");
+
+            criterios.append("Desde: ")
+                .append(
+                    txtFechaDesde.getDate() == null
+                        ? "No especificada"
+                        : formatoFecha.format(txtFechaDesde.getDate())
+                )
+                .append(" | Hasta: ")
+                .append(
+                    txtFechaHasta.getDate() == null
+                        ? "No especificada"
+                        : formatoFecha.format(txtFechaHasta.getDate())
+                )
+                .append(" | ");
+        }
+
+        // Número de documento
+
+        if (!txtDocumento.getText().trim().isEmpty()) {
+
+            criterios.append("Documento: ")
+                .append(txtDocumento.getText().trim())
+                .append(" | ");
+        }
+
+        // Tipo de documento
+
+        if (cmbTipoDocumento.getSelectedIndex() != 0) {
+
+            criterios.append("Tipo: ")
+                .append(cmbTipoDocumento.getSelectedItem())
+                .append(" | ");
+        }
+
+        if (criterios.length() == 0) {
+            criterios.append("Todos los registros");
+        }
+
+        // Imprimir
+
+        ImpresionReportes.imprimirTabla(
+            tabla,
+            "REPORTE DE TRANSACCIONES",
+            criterios.toString(),
+            "Movimientos encontrados: " + tabla.getRowCount()
+        );
+    });
+
+    // =================================================
+    // CARGAR TODAS LAS TRANSACCIONES AL ABRIR
+    // =================================================
+
     btnConsultar.doClick();
 
-    return panel;
-}
+    // =================================================
+    // SCROLL GENERAL DE TODA LA PANTALLA
+    // =================================================
 
+    JScrollPane scrollGeneral = new JScrollPane(panel);
+
+    scrollGeneral.setVerticalScrollBarPolicy(
+        JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+    );
+
+    scrollGeneral.setHorizontalScrollBarPolicy(
+        JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+    );
+
+    scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
+
+    scrollGeneral.setBorder(null);
+
+    JPanel panelConScroll = new JPanel(new BorderLayout());
+    panelConScroll.setBackground(FONDO);
+
+    panelConScroll.add(
+        scrollGeneral,
+        BorderLayout.CENTER
+    );
+
+    return panelConScroll;
+}
 
 
 
@@ -1146,16 +1219,16 @@ private JPanel crearPanelBalanzaGeneral() {
         BorderFactory.createEmptyBorder(20, 25, 20, 25)
     );
 
-    // =========================================
-    // ENCABEZADO
-    // =========================================
+    // =================================================
+    // TITULO
+    // =================================================
 
-    JLabel lblTitulo = new JLabel("Balanza general");
+    JLabel lblTitulo = new JLabel("Balance General");
     lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 22));
     lblTitulo.setForeground(MORADO);
 
     JLabel lblDescripcion = new JLabel(
-        "Consulta los saldos generales de las cuentas contables."
+        "Estado de la situación financiera de la empresa a una fecha determinada."
     );
     lblDescripcion.setFont(new Font("Segoe UI", Font.PLAIN, 13));
     lblDescripcion.setForeground(TEXTO);
@@ -1168,17 +1241,16 @@ private JPanel crearPanelBalanzaGeneral() {
     pnlTitulo.add(Box.createVerticalStrut(5));
     pnlTitulo.add(lblDescripcion);
 
-    // =========================================
-    // FILTROS
-    // =========================================
+    // =================================================
+    // FILTRO DE FECHA
+    // =================================================
 
     JPanel pnlFiltros = new JPanel(new GridBagLayout());
     pnlFiltros.setBackground(BLANCO);
-
     pnlFiltros.setBorder(
         BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(BORDE),
-            BorderFactory.createEmptyBorder(15, 15, 15, 15)
+            BorderFactory.createEmptyBorder(12, 15, 12, 15)
         )
     );
 
@@ -1186,22 +1258,8 @@ private JPanel crearPanelBalanzaGeneral() {
     gbc.insets = new Insets(6, 8, 6, 8);
     gbc.fill = GridBagConstraints.HORIZONTAL;
 
-    JLabel lblFecha = new JLabel("Fecha de consulta:");
+    JLabel lblFecha = new JLabel("Fecha de corte:");
     JDateChooser txtFecha = crearSelectorFecha();
-
-    JLabel lblTipoCuenta = new JLabel("Tipo de cuenta:");
-
-    JComboBox<String> cmbTipoCuenta = new JComboBox<>(
-        new String[]{
-            "Todos",
-            "Activos",
-            "Pasivos",
-            "Capital",
-            "Ingresos",
-            "Costos",
-            "Gastos"
-        }
-    );
 
     gbc.gridx = 0;
     gbc.gridy = 0;
@@ -1210,22 +1268,14 @@ private JPanel crearPanelBalanzaGeneral() {
     gbc.gridx = 1;
     pnlFiltros.add(txtFecha, gbc);
 
-    gbc.gridx = 2;
-    pnlFiltros.add(lblTipoCuenta, gbc);
-
-    gbc.gridx = 3;
-    pnlFiltros.add(cmbTipoCuenta, gbc);
-
-    // =========================================
-    // TABLA
-    // =========================================
+    // =================================================
+    // TABLA DEL BALANCE GENERAL
+    // =================================================
 
     String[] columnas = {
+        "Sección",
         "Número de cuenta",
         "Descripción",
-        "Tipo de cuenta",
-        "Débito acumulado",
-        "Crédito acumulado",
         "Balance"
     };
 
@@ -1241,11 +1291,7 @@ private JPanel crearPanelBalanzaGeneral() {
     JTable tabla = new JTable(modelo);
 
     tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-    tabla.setRowHeight(30);
-    tabla.setShowVerticalLines(false);
-    tabla.setGridColor(BORDE);
-    tabla.setSelectionBackground(new Color(230, 215, 225));
-    tabla.setSelectionForeground(TEXTO);
+    tabla.setRowHeight(28);
 
     tabla.getTableHeader().setFont(
         new Font("Segoe UI", Font.BOLD, 12)
@@ -1253,67 +1299,51 @@ private JPanel crearPanelBalanzaGeneral() {
 
     tabla.getTableHeader().setBackground(MORADO);
     tabla.getTableHeader().setForeground(BLANCO);
-    tabla.getTableHeader().setPreferredSize(
-        new Dimension(0, 35)
-    );
 
-    tabla.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+    tabla.setSelectionBackground(new Color(230, 215, 225));
+    tabla.setSelectionForeground(TEXTO);
+
+    tabla.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+
+    int[] anchos = {180, 150, 300, 160};
+
+    for (int i = 0; i < anchos.length; i++) {
+        tabla.getColumnModel()
+             .getColumn(i)
+             .setPreferredWidth(anchos[i]);
+    }
 
     JScrollPane scroll = new JScrollPane(tabla);
     scroll.setBorder(BorderFactory.createLineBorder(BORDE));
-    scroll.getViewport().setBackground(BLANCO);
+    scroll.setPreferredSize(new Dimension(850, 350));
 
-    // =========================================
-    // RESUMEN DE TOTALES
-    // =========================================
+    // =================================================
+    // ETIQUETA DE COMPROBACION
+    // =================================================
 
-    JPanel pnlTotales = new JPanel(
-        new GridLayout(1, 3, 12, 0)
+    JLabel lblComprobacion = new JLabel(
+        "Diferencia: RD$ 0.00"
     );
 
-    pnlTotales.setBackground(FONDO);
-
-    JLabel lblTotalDebito = new JLabel(
-        "<html><b>Total débito</b><br>RD$ 0.00</html>"
+    lblComprobacion.setFont(
+        new Font("Segoe UI", Font.BOLD, 15)
     );
 
-    JLabel lblTotalCredito = new JLabel(
-        "<html><b>Total crédito</b><br>RD$ 0.00</html>"
+    lblComprobacion.setForeground(MORADO);
+
+    lblComprobacion.setBorder(
+        BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(BORDE),
+            BorderFactory.createEmptyBorder(12, 15, 12, 15)
+        )
     );
 
-    JLabel lblTotalBalance = new JLabel(
-        "<html><b>Balance general</b><br>RD$ 0.00</html>"
-    );
+    lblComprobacion.setBackground(BLANCO);
+    lblComprobacion.setOpaque(true);
 
-    JLabel[] etiquetas = {
-        lblTotalDebito,
-        lblTotalCredito,
-        lblTotalBalance
-    };
-
-    for (JLabel etiqueta : etiquetas) {
-
-        etiqueta.setFont(
-            new Font("Segoe UI", Font.PLAIN, 13)
-        );
-
-        etiqueta.setForeground(MORADO);
-        etiqueta.setOpaque(true);
-        etiqueta.setBackground(BLANCO);
-
-        etiqueta.setBorder(
-            BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDE),
-                BorderFactory.createEmptyBorder(12, 15, 12, 15)
-            )
-        );
-
-        pnlTotales.add(etiqueta);
-    }
-
-    // =========================================
+    // =================================================
     // BOTONES
-    // =========================================
+    // =================================================
 
     JButton btnConsultar = new JButton("Consultar");
     JButton btnLimpiar = new JButton("Limpiar");
@@ -1322,38 +1352,6 @@ private JPanel crearPanelBalanzaGeneral() {
     estilizarBoton(btnConsultar);
     estilizarBoton(btnLimpiar);
     estilizarBoton(btnImprimir);
-    
-    // =========================================
-// IMPRESIÓN DE BALANZA GENERAL
-// =========================================
-
-btnImprimir.addActionListener(e -> {
-
-    SimpleDateFormat formatoFecha =
-            new SimpleDateFormat("dd/MM/yyyy");
-
-    String fecha = txtFecha.getDate() == null
-            ? "Todas las fechas"
-            : formatoFecha.format(txtFecha.getDate());
-
-    String tipo = cmbTipoCuenta.getSelectedItem().toString();
-
-    String criterios = "Fecha de consulta: " + fecha
-            + " | Tipo de cuenta: " + tipo;
-
-    String resumen =
-            "Total de débitos: " + obtenerTextoEtiqueta(lblTotalDebito)
-            + " | Total de créditos: " + obtenerTextoEtiqueta(lblTotalCredito)
-            + " | Balance general: " + obtenerTextoEtiqueta(lblTotalBalance);
-
-    ImpresionReportes.imprimirTabla(
-            tabla,
-            "BALANZA GENERAL",
-            criterios,
-            resumen
-    );
-
-});
 
     JPanel pnlBotones = new JPanel(
         new FlowLayout(FlowLayout.RIGHT, 10, 5)
@@ -1365,12 +1363,12 @@ btnImprimir.addActionListener(e -> {
     pnlBotones.add(btnLimpiar);
     pnlBotones.add(btnImprimir);
 
-    // =========================================
-    // ORGANIZACIÓN DE LA PANTALLA
-    // =========================================
+    // =================================================
+    // ORGANIZACION
+    // =================================================
 
     JPanel pnlSuperior = new JPanel(
-        new BorderLayout(10, 15)
+        new BorderLayout(10, 12)
     );
 
     pnlSuperior.setBackground(FONDO);
@@ -1378,96 +1376,376 @@ btnImprimir.addActionListener(e -> {
     pnlSuperior.add(pnlFiltros, BorderLayout.CENTER);
     pnlSuperior.add(pnlBotones, BorderLayout.SOUTH);
 
-    JPanel pnlInferior = new JPanel(
-        new BorderLayout(10, 12)
-    );
-
+    JPanel pnlInferior = new JPanel(new BorderLayout());
     pnlInferior.setBackground(FONDO);
-    pnlInferior.add(pnlTotales, BorderLayout.NORTH);
+    pnlInferior.add(lblComprobacion, BorderLayout.CENTER);
 
     panel.add(pnlSuperior, BorderLayout.NORTH);
     panel.add(scroll, BorderLayout.CENTER);
     panel.add(pnlInferior, BorderLayout.SOUTH);
-    
+
+    // =================================================
+    // BOTON CONSULTAR
+    // =================================================
+
     btnConsultar.addActionListener(e -> {
 
-    modelo.setRowCount(0);
+        modelo.setRowCount(0);
 
-    try {
-        ConsultasContables.Resultado r =
-                ConsultasContables.calcular(null, txtFecha.getDate());
+        double totalActivos = 0;
+        double totalPasivos = 0;
+        double totalCapital = 0;
 
-        String tipo = cmbTipoCuenta.getSelectedItem().toString();
+        double totalIngresos = 0;
+        double totalCostos = 0;
+        double totalGastos = 0;
 
-        double totalDebito = 0;
-        double totalCredito = 0;
+        try {
 
-        for (CuentaContable c : r.cuentas) {
+            // Fecha de corte
 
-            ConsultasContables.Saldo s = r.saldos.get(c.getNumeroCuenta());
-            int grupo = r.grupo(c.getNumeroCuenta());
+            Date fechaCorte = normalizarFecha(
+                txtFecha.getDate()
+            );
 
-            if (s == null || !ConsultasContables.coincideTipo(grupo, tipo)) {
-                continue;
+            // Calcular los movimientos procesados
+            // hasta la fecha seleccionada
+
+            ConsultasContables.Resultado r =
+                ConsultasContables.calcular(
+                    null,
+                    fechaCorte
+                );
+
+            // =================================================
+            // RECORRER LAS CUENTAS DEL CATALOGO
+            // =================================================
+
+            for (CuentaContable cuenta : r.cuentas) {
+
+                // Obtener numero de cuenta
+
+                int numeroCuenta =
+                    cuenta.getNumeroCuenta();
+
+                // Obtener grupo contable de la cuenta
+
+                int grupo = r.grupo(numeroCuenta);
+
+                // Obtener movimientos acumulados
+
+                ConsultasContables.Saldo saldo =
+                    r.saldos.get(numeroCuenta);
+
+                if (saldo == null) {
+                    saldo = new ConsultasContables.Saldo();
+                }
+
+                // Solo mostrar cuentas de detalle.
+                // Las generales ya contienen los movimientos
+                // acumulados de sus cuentas hijas.
+
+                if (!ConsultasContables.esDetalle(cuenta)) {
+                    continue;
+                }
+
+                double balance =
+                    ConsultasContables.balance(grupo, saldo);
+
+                // =================================================
+                // ACTIVOS
+                // =================================================
+
+                if (grupo == 1) {
+
+                    totalActivos += balance;
+
+                    modelo.addRow(new Object[]{
+                        "Activo",
+                        numeroCuenta,
+                        cuenta.getDescripcion(),
+                        ConsultasContables.dinero(balance)
+                    });
+                }
+
+                // =================================================
+                // PASIVOS
+                // =================================================
+
+                else if (grupo == 2) {
+
+                    totalPasivos += balance;
+
+                    modelo.addRow(new Object[]{
+                        "Pasivo",
+                        numeroCuenta,
+                        cuenta.getDescripcion(),
+                        ConsultasContables.dinero(balance)
+                    });
+                }
+
+                // =================================================
+                // CAPITAL
+                // =================================================
+
+                else if (grupo == 3) {
+
+                    totalCapital += balance;
+
+                    modelo.addRow(new Object[]{
+                        "Capital",
+                        numeroCuenta,
+                        cuenta.getDescripcion(),
+                        ConsultasContables.dinero(balance)
+                    });
+                }
+
+                // =================================================
+                // INGRESOS
+                // =================================================
+
+                else if (grupo == 4) {
+
+                    totalIngresos += balance;
+                }
+
+                // =================================================
+                // COSTOS
+                // =================================================
+
+                else if (grupo == 5) {
+
+                    totalCostos += balance;
+                }
+
+                // =================================================
+                // GASTOS
+                // =================================================
+
+                else if (grupo == 6) {
+
+                    totalGastos += balance;
+                }
             }
+
+            // =================================================
+            // TOTALES DE ACTIVOS, PASIVOS Y CAPITAL
+            // =================================================
 
             modelo.addRow(new Object[]{
-                c.getNumeroCuenta(),
-                c.getDescripcion(),
-                ConsultasContables.nombreGrupo(grupo),
-                ConsultasContables.dinero(s.debito),
-                ConsultasContables.dinero(s.credito),
-                ConsultasContables.dinero(
-                        ConsultasContables.balance(grupo, s))
+                "",
+                "",
+                "TOTAL ACTIVOS",
+                ConsultasContables.dinero(totalActivos)
             });
 
-            // Solo las cuentas de detalle suman al total
-            // (los padres ya incluyen a sus hijas).
-            if (ConsultasContables.esDetalle(c)) {
-                totalDebito += s.debito;
-                totalCredito += s.credito;
+            modelo.addRow(new Object[]{
+                "",
+                "",
+                "TOTAL PASIVOS",
+                ConsultasContables.dinero(totalPasivos)
+            });
+
+            modelo.addRow(new Object[]{
+                "",
+                "",
+                "TOTAL CAPITAL",
+                ConsultasContables.dinero(totalCapital)
+            });
+
+            // =================================================
+            // RESULTADO DEL PERIODO
+            // =================================================
+
+            double resultadoPeriodo =
+                totalIngresos - totalCostos - totalGastos;
+
+            modelo.addRow(new Object[]{
+                "Resultado",
+                "",
+                "Ingresos del período",
+                ConsultasContables.dinero(totalIngresos)
+            });
+
+            modelo.addRow(new Object[]{
+                "Resultado",
+                "",
+                "Costos del período",
+                ConsultasContables.dinero(totalCostos)
+            });
+
+            modelo.addRow(new Object[]{
+                "Resultado",
+                "",
+                "Gastos del período",
+                ConsultasContables.dinero(totalGastos)
+            });
+
+            modelo.addRow(new Object[]{
+                "Resultado",
+                "",
+                "Resultado neto del período",
+                ConsultasContables.dinero(resultadoPeriodo)
+            });
+
+            // =================================================
+            // TOTAL PASIVO Y PATRIMONIO
+            // =================================================
+
+            double totalPasivoCapital =
+                totalPasivos + totalCapital + resultadoPeriodo;
+
+            modelo.addRow(new Object[]{
+                "",
+                "",
+                "TOTAL PASIVO Y PATRIMONIO",
+                ConsultasContables.dinero(totalPasivoCapital)
+            });
+
+            // =================================================
+            // COMPROBACION DEL BALANCE
+            // =================================================
+
+            double diferencia =
+                totalActivos - totalPasivoCapital;
+
+            lblComprobacion.setText(
+                "Activos: "
+                + ConsultasContables.dinero(totalActivos)
+                + "     |     Pasivos y patrimonio: "
+                + ConsultasContables.dinero(totalPasivoCapital)
+                + "     |     Diferencia: "
+                + ConsultasContables.dinero(diferencia)
+            );
+
+            if (Math.abs(diferencia) < 0.01) {
+
+                lblComprobacion.setForeground(
+                    new Color(35, 125, 75)
+                );
+
+            } else {
+
+                lblComprobacion.setForeground(
+                    new Color(180, 55, 55)
+                );
             }
+
+            // =================================================
+            // VALIDAR SI HAY INFORMACION
+            // =================================================
+
+            if (r.cuentas.isEmpty()) {
+
+                JOptionPane.showMessageDialog(
+                    panel,
+                    "No existen cuentas para generar el balance general.",
+                    "Sin información",
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+
+            // Informar si el balance no cuadra
+
+            else if (Math.abs(diferencia) >= 0.01) {
+
+                JOptionPane.showMessageDialog(
+                    panel,
+                    "El balance general presenta un descuadre de "
+                    + ConsultasContables.dinero(diferencia)
+                    + ".\nRevisa los movimientos y los saldos contables.",
+                    "Balance descuadrado",
+                    JOptionPane.WARNING_MESSAGE
+                );
+            }
+
+        } catch (Exception ex) {
+
+            JOptionPane.showMessageDialog(
+                panel,
+                "No se pudo generar el balance general:\n"
+                + ex.getMessage(),
+                "Error de consulta",
+                JOptionPane.ERROR_MESSAGE
+            );
+
+            ex.printStackTrace();
+        }
+    });
+
+    // =================================================
+    // BOTON LIMPIAR
+    // =================================================
+
+    btnLimpiar.addActionListener(e -> {
+
+        txtFecha.setDate(null);
+        btnConsultar.doClick();
+    });
+
+    // =================================================
+    // IMPRESION
+    // =================================================
+
+    btnImprimir.addActionListener(e -> {
+
+        String criterio;
+
+        if (txtFecha.getDate() != null) {
+
+            criterio = "Fecha de corte: "
+                + new SimpleDateFormat("dd/MM/yyyy")
+                    .format(txtFecha.getDate());
+
+        } else {
+
+            criterio = "Fecha de corte: Todas las fechas";
         }
 
-        actualizarEtiquetaTotal(lblTotalDebito, "Total débito", totalDebito);
-        actualizarEtiquetaTotal(lblTotalCredito, "Total crédito", totalCredito);
-        actualizarEtiquetaTotal(lblTotalBalance,
-                "Balance general (débito - crédito)",
-                totalDebito - totalCredito);
+        ImpresionReportes.imprimirTabla(
+            tabla,
+            "BALANCE GENERAL",
+            criterio,
+            lblComprobacion.getText()
+        );
+    });
 
-    } catch (Exception ex) {
-        JOptionPane.showMessageDialog(panel,
-                "No se pudo consultar la balanza general:\n" + ex.getMessage(),
-                "Error de consulta", JOptionPane.ERROR_MESSAGE);
-    }
-});
+    // =================================================
+    // CARGAR AL ABRIR
+    // =================================================
 
-btnLimpiar.addActionListener(e -> {
-    txtFecha.setDate(null);
-    cmbTipoCuenta.setSelectedIndex(0);
     btnConsultar.doClick();
-});
 
-txtFecha.addPropertyChangeListener("date", e -> btnConsultar.doClick());
-cmbTipoCuenta.addActionListener(e -> btnConsultar.doClick());
+    // =================================================
+    // SCROLL GENERAL
+    // =================================================
 
-// Se actualiza cada vez que la consulta se muestra.
-panel.addComponentListener(new java.awt.event.ComponentAdapter() {
-    @Override
-    public void componentShown(java.awt.event.ComponentEvent e) {
-        btnConsultar.doClick();
-    }
-});
+    JScrollPane scrollGeneral = new JScrollPane(panel);
 
-btnConsultar.doClick();
+    scrollGeneral.setVerticalScrollBarPolicy(
+        JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+    );
 
-    return panel;
+    scrollGeneral.setHorizontalScrollBarPolicy(
+        JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+    );
+
+    scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
+    scrollGeneral.setBorder(null);
+
+    JPanel panelConScroll = new JPanel(new BorderLayout());
+    panelConScroll.setBackground(FONDO);
+
+    panelConScroll.add(
+        scrollGeneral,
+        BorderLayout.CENTER
+    );
+
+    return panelConScroll;
 }
 
 
-
-
-private JPanel crearPanelBalanzaComprobacion() {
+private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
 
     JPanel panel = new JPanel(new BorderLayout(10, 15));
     panel.setBackground(FONDO);
