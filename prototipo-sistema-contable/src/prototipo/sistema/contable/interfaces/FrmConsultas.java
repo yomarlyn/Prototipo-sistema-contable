@@ -464,7 +464,7 @@ btnConsultar.addActionListener(e -> {
 
         // Recorrer las cuentas recuperadas.
         for (CuentaContable cuenta : cuentas) {
-
+            
             // Filtro por número de cuenta.
             boolean coincideNumero =
                     String.valueOf(cuenta.getNumeroCuenta())
@@ -1745,7 +1745,8 @@ private JPanel crearPanelBalanzaGeneral() {
 }
 
 
-private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
+
+private JPanel crearPanelBalanzaComprobacion() {
 
     JPanel panel = new JPanel(new BorderLayout(10, 15));
     panel.setBackground(FONDO);
@@ -1766,18 +1767,11 @@ private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
         "Verifica los movimientos y saldos de las cuentas contables."
     );
 
-    lblDescripcion.setFont(
-        new Font("Segoe UI", Font.PLAIN, 13)
-    );
-
+    lblDescripcion.setFont(new Font("Segoe UI", Font.PLAIN, 13));
     lblDescripcion.setForeground(TEXTO);
 
     JPanel pnlTitulo = new JPanel();
-
-    pnlTitulo.setLayout(
-        new BoxLayout(pnlTitulo, BoxLayout.Y_AXIS)
-    );
-
+    pnlTitulo.setLayout(new BoxLayout(pnlTitulo, BoxLayout.Y_AXIS));
     pnlTitulo.setBackground(FONDO);
 
     pnlTitulo.add(lblTitulo);
@@ -1789,7 +1783,6 @@ private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
     // =========================================
 
     JPanel pnlFiltros = new JPanel(new GridBagLayout());
-
     pnlFiltros.setBackground(BLANCO);
 
     pnlFiltros.setBorder(
@@ -1800,16 +1793,13 @@ private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
     );
 
     GridBagConstraints gbc = new GridBagConstraints();
-
     gbc.insets = new Insets(6, 8, 6, 8);
     gbc.fill = GridBagConstraints.HORIZONTAL;
 
     JLabel lblFechaDesde = new JLabel("Fecha inicial:");
-
     JDateChooser txtFechaDesde = crearSelectorFecha();
 
     JLabel lblFechaHasta = new JLabel("Fecha final:");
-
     JDateChooser txtFechaHasta = crearSelectorFecha();
 
     JLabel lblTipoCuenta = new JLabel("Tipo de cuenta:");
@@ -1829,29 +1819,23 @@ private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
     // Primera fila
     gbc.gridx = 0;
     gbc.gridy = 0;
-
     pnlFiltros.add(lblFechaDesde, gbc);
 
     gbc.gridx = 1;
-
     pnlFiltros.add(txtFechaDesde, gbc);
 
     gbc.gridx = 2;
-
     pnlFiltros.add(lblFechaHasta, gbc);
 
     gbc.gridx = 3;
-
     pnlFiltros.add(txtFechaHasta, gbc);
 
     // Segunda fila
     gbc.gridx = 0;
     gbc.gridy = 1;
-
     pnlFiltros.add(lblTipoCuenta, gbc);
 
     gbc.gridx = 1;
-
     pnlFiltros.add(cmbTipoCuenta, gbc);
 
     // =========================================
@@ -1867,9 +1851,7 @@ private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
         "Saldo acreedor"
     };
 
-    DefaultTableModel modelo = new DefaultTableModel(
-        columnas, 0
-    ) {
+    DefaultTableModel modelo = new DefaultTableModel(columnas, 0) {
         @Override
         public boolean isCellEditable(int fila, int columna) {
             return false;
@@ -1878,18 +1860,12 @@ private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
 
     JTable tabla = new JTable(modelo);
 
-    tabla.setFont(
-        new Font("Segoe UI", Font.PLAIN, 12)
-    );
-
+    tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
     tabla.setRowHeight(30);
     tabla.setShowVerticalLines(false);
     tabla.setGridColor(BORDE);
 
-    tabla.setSelectionBackground(
-        new Color(230, 215, 225)
-    );
-
+    tabla.setSelectionBackground(new Color(230, 215, 225));
     tabla.setSelectionForeground(TEXTO);
 
     tabla.getTableHeader().setFont(
@@ -1904,21 +1880,14 @@ private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
     );
 
     JScrollPane scroll = new JScrollPane(tabla);
-
-    scroll.setBorder(
-        BorderFactory.createLineBorder(BORDE)
-    );
-
+    scroll.setBorder(BorderFactory.createLineBorder(BORDE));
     scroll.getViewport().setBackground(BLANCO);
 
     // =========================================
     // RESUMEN DE TOTALES
     // =========================================
 
-    JPanel pnlTotales = new JPanel(
-        new GridLayout(2, 2, 10, 10)
-    );
-
+    JPanel pnlTotales = new JPanel(new GridLayout(2, 2, 10, 10));
     pnlTotales.setBackground(FONDO);
 
     JLabel lblTotalDebito = new JLabel(
@@ -1946,10 +1915,7 @@ private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
 
     for (JLabel etiqueta : etiquetas) {
 
-        etiqueta.setFont(
-            new Font("Segoe UI", Font.PLAIN, 13)
-        );
-
+        etiqueta.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         etiqueta.setForeground(MORADO);
         etiqueta.setOpaque(true);
         etiqueta.setBackground(BLANCO);
@@ -1975,45 +1941,44 @@ private JPanel crearPanelBalanzaComprobacion() {//HASTA AQUIIII
     estilizarBoton(btnConsultar);
     estilizarBoton(btnLimpiar);
     estilizarBoton(btnImprimir);
-    
+
     // =========================================
-// IMPRESIÓN DE BALANZA DE COMPROBACIÓN
-// =========================================
+    // IMPRESIÓN
+    // =========================================
 
-btnImprimir.addActionListener(e -> {
+    btnImprimir.addActionListener(e -> {
 
-    SimpleDateFormat formatoFecha =
-            new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatoFecha =
+                new SimpleDateFormat("dd/MM/yyyy");
 
-    String fechaDesde = txtFechaDesde.getDate() == null
-            ? "No especificada"
-            : formatoFecha.format(txtFechaDesde.getDate());
+        String fechaDesde = txtFechaDesde.getDate() == null
+                ? "No especificada"
+                : formatoFecha.format(txtFechaDesde.getDate());
 
-    String fechaHasta = txtFechaHasta.getDate() == null
-            ? "No especificada"
-            : formatoFecha.format(txtFechaHasta.getDate());
+        String fechaHasta = txtFechaHasta.getDate() == null
+                ? "No especificada"
+                : formatoFecha.format(txtFechaHasta.getDate());
 
-    String tipo = cmbTipoCuenta.getSelectedItem().toString();
+        String tipo = cmbTipoCuenta.getSelectedItem().toString();
 
-    String criterios =
-            "Desde: " + fechaDesde
-            + " | Hasta: " + fechaHasta
-            + " | Tipo de cuenta: " + tipo;
+        String criterios =
+                "Desde: " + fechaDesde
+                + " | Hasta: " + fechaHasta
+                + " | Tipo de cuenta: " + tipo;
 
-    String resumen =
-            "Débitos: " + obtenerTextoEtiqueta(lblTotalDebito)
-            + " | Créditos: " + obtenerTextoEtiqueta(lblTotalCredito)
-            + " | Saldo deudor: " + obtenerTextoEtiqueta(lblSaldoDeudor)
-            + " | Saldo acreedor: " + obtenerTextoEtiqueta(lblSaldoAcreedor);
+        String resumen =
+                "Débitos: " + obtenerTextoEtiqueta(lblTotalDebito)
+                + " | Créditos: " + obtenerTextoEtiqueta(lblTotalCredito)
+                + " | Saldo deudor: " + obtenerTextoEtiqueta(lblSaldoDeudor)
+                + " | Saldo acreedor: " + obtenerTextoEtiqueta(lblSaldoAcreedor);
 
-    ImpresionReportes.imprimirTabla(
-            tabla,
-            "BALANZA DE COMPROBACIÓN",
-            criterios,
-            resumen
-    );
-
-});
+        ImpresionReportes.imprimirTabla(
+                tabla,
+                "BALANZA DE COMPROBACIÓN",
+                criterios,
+                resumen
+        );
+    });
 
     JPanel pnlBotones = new JPanel(
         new FlowLayout(FlowLayout.RIGHT, 10, 5)
@@ -2029,133 +1994,233 @@ btnImprimir.addActionListener(e -> {
     // ORGANIZACIÓN
     // =========================================
 
-    JPanel pnlSuperior = new JPanel(
-        new BorderLayout(10, 15)
-    );
-
+    JPanel pnlSuperior = new JPanel(new BorderLayout(10, 15));
     pnlSuperior.setBackground(FONDO);
 
-    pnlSuperior.add(
-        pnlTitulo,
-        BorderLayout.NORTH
-    );
-
-    pnlSuperior.add(
-        pnlFiltros,
-        BorderLayout.CENTER
-    );
-    
+    pnlSuperior.add(pnlTitulo, BorderLayout.NORTH);
+    pnlSuperior.add(pnlFiltros, BorderLayout.CENTER);
     pnlSuperior.add(pnlBotones, BorderLayout.SOUTH);
 
-    JPanel pnlInferior = new JPanel(
-        new BorderLayout(10, 10)
-    );
-
+    JPanel pnlInferior = new JPanel(new BorderLayout(10, 10));
     pnlInferior.setBackground(FONDO);
 
-    pnlInferior.add(
-        pnlTotales,
-        BorderLayout.NORTH
-    );
-
+    pnlInferior.add(pnlTotales, BorderLayout.NORTH);
 
     panel.add(pnlSuperior, BorderLayout.NORTH);
     panel.add(scroll, BorderLayout.CENTER);
     panel.add(pnlInferior, BorderLayout.SOUTH);
-    
-    btnConsultar.addActionListener(e -> {
 
-    modelo.setRowCount(0);
+    // =========================================
+    // LÓGICA DE CONSULTA
+    // =========================================
 
-    try {
-        Date ini = txtFechaDesde.getDate();
-        Date fin = txtFechaHasta.getDate();
+    java.util.function.Consumer<Boolean> ejecutarConsulta = mostrarMensaje -> {
 
-        if (ini != null && fin != null
-                && ConsultasContables.soloFecha(ini)
-                        .after(ConsultasContables.soloFecha(fin))) {
+        modelo.setRowCount(0);
 
-            JOptionPane.showMessageDialog(panel,
-                    "La fecha inicial no puede ser mayor que la fecha final.",
-                    "Rango de fechas inválido", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+        try {
 
-        ConsultasContables.Resultado r =
-                ConsultasContables.calcular(ini, fin);
+            Date ini = txtFechaDesde.getDate();
+            Date fin = txtFechaHasta.getDate();
 
-        String tipo = cmbTipoCuenta.getSelectedItem().toString();
+            if (ini != null && fin != null
+                    && ConsultasContables.soloFecha(ini)
+                            .after(ConsultasContables.soloFecha(fin))) {
 
-        double totDeb = 0, totCred = 0, totDeudor = 0, totAcreedor = 0;
+                if (mostrarMensaje) {
+                    JOptionPane.showMessageDialog(
+                            panel,
+                            "La fecha inicial no puede ser mayor que la fecha final.",
+                            "Rango de fechas inválido",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                }
 
-        for (CuentaContable c : r.cuentas) {
-
-            ConsultasContables.Saldo s = r.saldos.get(c.getNumeroCuenta());
-
-            if (s == null
-                    || !ConsultasContables.esDetalle(c)
-                    || !ConsultasContables.coincideTipo(
-                            r.grupo(c.getNumeroCuenta()), tipo)) {
-                continue;
+                return;
             }
 
-            double dif = s.debito - s.credito;
-            double deudor = dif > 0 ? dif : 0;
-            double acreedor = dif < 0 ? -dif : 0;
+            ConsultasContables.Resultado r =
+                    ConsultasContables.calcular(ini, fin);
 
+            String tipo = cmbTipoCuenta.getSelectedItem().toString();
+
+            double totDeb = 0;
+            double totCred = 0;
+            double totDeudor = 0;
+            double totAcreedor = 0;
+
+            for (CuentaContable c : r.cuentas) {
+
+                ConsultasContables.Saldo s =
+                        r.saldos.get(c.getNumeroCuenta());
+
+                if (s == null
+                        || !ConsultasContables.esDetalle(c)
+                        || !ConsultasContables.coincideTipo(
+                                r.grupo(c.getNumeroCuenta()), tipo)) {
+                    continue;
+                }
+
+                double dif = s.debito - s.credito;
+
+                double deudor = dif > 0 ? dif : 0;
+                double acreedor = dif < 0 ? -dif : 0;
+
+                modelo.addRow(new Object[]{
+                    c.getNumeroCuenta(),
+                    c.getDescripcion(),
+                    ConsultasContables.dinero(s.debito),
+                    ConsultasContables.dinero(s.credito),
+                    ConsultasContables.dinero(deudor),
+                    ConsultasContables.dinero(acreedor)
+                });
+
+                totDeb += s.debito;
+                totCred += s.credito;
+                totDeudor += deudor;
+                totAcreedor += acreedor;
+            }
+
+            // Fila de totales
             modelo.addRow(new Object[]{
-                c.getNumeroCuenta(),
-                c.getDescripcion(),
-                ConsultasContables.dinero(s.debito),
-                ConsultasContables.dinero(s.credito),
-                ConsultasContables.dinero(deudor),
-                ConsultasContables.dinero(acreedor)
+                "",
+                "TOTALES",
+                ConsultasContables.dinero(totDeb),
+                ConsultasContables.dinero(totCred),
+                ConsultasContables.dinero(totDeudor),
+                ConsultasContables.dinero(totAcreedor)
             });
 
-            totDeb += s.debito;
-            totCred += s.credito;
-            totDeudor += deudor;
-            totAcreedor += acreedor;
+            actualizarEtiquetaTotal(
+                    lblTotalDebito, "Total débito", totDeb
+            );
+
+            actualizarEtiquetaTotal(
+                    lblTotalCredito, "Total crédito", totCred
+            );
+
+            actualizarEtiquetaTotal(
+                    lblSaldoDeudor, "Total saldo deudor", totDeudor
+            );
+
+            actualizarEtiquetaTotal(
+                    lblSaldoAcreedor, "Total saldo acreedor", totAcreedor
+            );
+
+            // =========================================
+            // MENSAJE DE COMPROBACIÓN
+            // =========================================
+
+            if (mostrarMensaje) {
+
+                if (tipo.equals("Todos")) {
+
+                    boolean cuadrada =
+                            Math.abs(totDeb - totCred) < 0.01
+                            && Math.abs(totDeudor - totAcreedor) < 0.01;
+
+                    JOptionPane.showMessageDialog(
+                            panel,
+                            cuadrada
+                                    ? "La balanza de comprobación está cuadrada."
+                                    : "La balanza de comprobación presenta diferencias.",
+                            "Resultado de la consulta",
+                            cuadrada
+                                    ? JOptionPane.INFORMATION_MESSAGE
+                                    : JOptionPane.WARNING_MESSAGE
+                    );
+
+                } else {
+
+                    JOptionPane.showMessageDialog(
+                            panel,
+                            "Para comprobar si la balanza está cuadrada, "
+                            + "debe consultar la balanza completa seleccionando "
+                            + "\"Todos\" en el tipo de cuenta.",
+                            "Comprobación incompleta",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                }
+            }
+
+        } catch (Exception ex) {
+
+            JOptionPane.showMessageDialog(
+                    panel,
+                    "No se pudo consultar la balanza de comprobación:\n"
+                    + ex.getMessage(),
+                    "Error de consulta",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
+    };
 
-        actualizarEtiquetaTotal(lblTotalDebito, "Total débito", totDeb);
-        actualizarEtiquetaTotal(lblTotalCredito, "Total crédito", totCred);
-        actualizarEtiquetaTotal(lblSaldoDeudor, "Total saldo deudor", totDeudor);
-        actualizarEtiquetaTotal(lblSaldoAcreedor, "Total saldo acreedor", totAcreedor);
+    // =========================================
+    // EVENTOS
+    // =========================================
 
-    } catch (Exception ex) {
-        JOptionPane.showMessageDialog(panel,
-                "No se pudo consultar la balanza de comprobación:\n"
-                + ex.getMessage(),
-                "Error de consulta", JOptionPane.ERROR_MESSAGE);
-    }
-});
+    // Consulta manual
+    btnConsultar.addActionListener(e ->
+            ejecutarConsulta.accept(true)
+    );
 
-btnLimpiar.addActionListener(e -> {
-    txtFechaDesde.setDate(null);
-    txtFechaHasta.setDate(null);
-    cmbTipoCuenta.setSelectedIndex(0);
-    btnConsultar.doClick();
-});
+    // Limpiar sin mostrar mensajes
+    btnLimpiar.addActionListener(e -> {
+        txtFechaDesde.setDate(null);
+        txtFechaHasta.setDate(null);
+        cmbTipoCuenta.setSelectedIndex(0);
+        ejecutarConsulta.accept(false);
+    });
 
-txtFechaDesde.addPropertyChangeListener("date", e -> btnConsultar.doClick());
-txtFechaHasta.addPropertyChangeListener("date", e -> btnConsultar.doClick());
-cmbTipoCuenta.addActionListener(e -> btnConsultar.doClick());
+    // Cambios de fechas sin mostrar mensajes
+    txtFechaDesde.addPropertyChangeListener(
+            "date", e -> ejecutarConsulta.accept(false)
+    );
 
-panel.addComponentListener(new java.awt.event.ComponentAdapter() {
-    @Override
-    public void componentShown(java.awt.event.ComponentEvent e) {
-        btnConsultar.doClick();
-    }
-});
+    txtFechaHasta.addPropertyChangeListener(
+            "date", e -> ejecutarConsulta.accept(false)
+    );
 
-btnConsultar.doClick();
+    // Cambio de tipo sin mostrar mensajes
+    cmbTipoCuenta.addActionListener(
+            e -> ejecutarConsulta.accept(false)
+    );
 
-    return panel;
+    // Al entrar al módulo, consultar sin mostrar mensajes
+    panel.addComponentListener(new java.awt.event.ComponentAdapter() {
+        @Override
+        public void componentShown(java.awt.event.ComponentEvent e) {
+            ejecutarConsulta.accept(false);
+        }
+    });
+
+    // Consulta inicial sin mostrar mensajes
+    ejecutarConsulta.accept(false);
+
+    // =========================================
+    // SCROLL GENERAL
+    // =========================================
+
+    JScrollPane scrollGeneral = new JScrollPane(panel);
+
+    scrollGeneral.setVerticalScrollBarPolicy(
+        JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+    );
+
+    scrollGeneral.setHorizontalScrollBarPolicy(
+        JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+    );
+
+    scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
+    scrollGeneral.setBorder(null);
+    scrollGeneral.getViewport().setBackground(FONDO);
+
+    JPanel contenedor = new JPanel(new BorderLayout());
+    contenedor.setBackground(FONDO);
+    contenedor.add(scrollGeneral, BorderLayout.CENTER);
+
+    return contenedor;
 }
-
-
-
 
 private JPanel crearPanelResumenGastos() {
 
@@ -2469,6 +2534,12 @@ btnConsultar.addActionListener(e -> {
     }
 });
 
+btnConsultar.addMouseListener(new java.awt.event.MouseAdapter() {
+    @Override
+    public void mousePressed(java.awt.event.MouseEvent e) {
+    }
+});
+
 btnLimpiar.addActionListener(e -> {
     txtFechaInicial.setDate(null);
     txtFechaFinal.setDate(null);
@@ -2489,10 +2560,26 @@ panel.addComponentListener(new java.awt.event.ComponentAdapter() {
 
 btnConsultar.doClick();
 
-    return panel;
+    JScrollPane scrollGeneral = new JScrollPane(panel);
+
+scrollGeneral.setVerticalScrollBarPolicy(
+    JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+);
+
+scrollGeneral.setHorizontalScrollBarPolicy(
+    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+);
+
+scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
+scrollGeneral.setBorder(null);
+scrollGeneral.getViewport().setBackground(FONDO);
+
+JPanel contenedor = new JPanel(new BorderLayout());
+contenedor.setBackground(FONDO);
+contenedor.add(scrollGeneral, BorderLayout.CENTER);
+
+return contenedor;
 }
-
-
 
 private JPanel crearPanelEstadoGanancias() {
 
@@ -2792,9 +2879,26 @@ panel.addComponentListener(new java.awt.event.ComponentAdapter() {
 
 btnConsultar.doClick();
     
-    return panel;
-}
+   JScrollPane scrollGeneral = new JScrollPane(panel);
 
+scrollGeneral.setVerticalScrollBarPolicy(
+    JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+);
+
+scrollGeneral.setHorizontalScrollBarPolicy(
+    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+);
+
+scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
+scrollGeneral.setBorder(null);
+scrollGeneral.getViewport().setBackground(FONDO);
+
+JPanel contenedor = new JPanel(new BorderLayout());
+contenedor.setBackground(FONDO);
+contenedor.add(scrollGeneral, BorderLayout.CENTER);
+
+return contenedor;
+}
 
 private JLabel crearEtiquetaResultado(String titulo, String monto) {
 
