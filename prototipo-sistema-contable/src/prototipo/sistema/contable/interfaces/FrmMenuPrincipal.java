@@ -45,7 +45,6 @@ public FrmMenuPrincipal(Usuario usuario) {
     estilizarSubmenu(menuMantenimientos);
     estilizarSubmenu(menuMovimiento);
     estilizarSubmenu(menuProcesos);
-    estilizarSubmenu(menuConsultas);
 
     this.usuarioActual = usuario;
     // Mostrar la opción del catálogo únicamente a los administradores.
@@ -286,11 +285,7 @@ public FrmMenuPrincipal(Usuario usuario) {
     });
 
     btnConsultas.addActionListener(e -> {
-        seleccionarBoton(btnConsultas);
-
-        menuConsultas.show(
-            btnConsultas, 0, btnConsultas.getHeight()
-        );
+        abrirConsultas();
     });
     
     seleccionarBoton(btnInicio);
@@ -403,8 +398,6 @@ btnMovimientos.addActionListener(e ->
 btnProcesos.addActionListener(e ->
     seleccionarBotonMenu(btnProcesos));
 
-btnConsultas.addActionListener(e ->
-    seleccionarBotonMenu(btnConsultas));
 
 seleccionarBotonMenu(btnInicio);
         // PERMISOS DEL MENÚ
@@ -979,6 +972,19 @@ private void abrirCatalogoCuentas() {
 
     seleccionarBotonMenu(btnMantenimientos);
     seleccionarBoton(btnMantenimientos);
+}
+
+private void abrirConsultas() {
+
+    // Crear el panel principal de consultas
+    FrmConsultas panelConsultas = new FrmConsultas();
+
+    // Mostrarlo dentro del área de contenido
+    mostrarEnContenido(panelConsultas);
+
+    // Seleccionar el botón Consultas
+    seleccionarBotonMenu(btnConsultas);
+    seleccionarBoton(btnConsultas);
 }
 
 private void seleccionarBoton(javax.swing.JButton seleccionado) {
