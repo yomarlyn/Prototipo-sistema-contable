@@ -1,6 +1,6 @@
 DOC-001;Doc. Interno;1/12/2025;09:00 AM;Reportar inversión inicial;500000.0;08/12/2026 19:42:40;true;
-FACT-1252;Factura de compra;08/12/2026;10:05 AM;Compra Equipos Tecnológicos a crédito;60000.0;;false;
+FACT-1252;Factura de compra;08/12/2025;10:05 AM;Compra Equipos Tecnológicos a crédito;60000.0;;false;
 DOC-02;Ajuste contable;10/12/2025;11:13 AM;Creación Fondo Caja Chica;6000.0;08/12/2026 20:14:11;true;
-FACT-0125;Recibo de ingreso;11/12/2025;11:14 AM;Reposición Fondo Caja Chica;1500.0;;false;
-DOC-008;Factura de compra;07/12/2026;07:23 PM;Prueba;5000.0;08/12/2026 19:26:07;false;maria02
-1214202401;Factura de compra;14/12/2026;07:55 PM;Dell;1000.0;14/12/2026 19:58:09;true;maria02
+FACT-0125;Recibo de ingreso;11/12/2025;11:14 AM;Reposición Fondo Caja Chica;1500.0;14/12/2026 21:18:40;true;
+Fact-1452;Factura de compra;12/12/2025;08:39 PM;Abono Factura Proveedor;30000.0;14/12/2026 21:18:40;true;maria02
+FACT-010;Factura de venta;12/12/2025;08:42 PM;Ingresos por Servicios Prestados;100000.0;14/12/2026 21:18:40;true;maria02

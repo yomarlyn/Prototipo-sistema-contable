@@ -527,9 +527,9 @@ public static java.util.List<String> obtenerCuentasDetalle() {
     }
 }
 
-    // =====================================================================
+
     //  SECCIÓN: TIPO DE CUENTA (GRUPO)
-    // =====================================================================
+
     
 private void construirGrupoCuenta() {
 
@@ -591,10 +591,9 @@ private void construirGrupoCuenta() {
     pnlGrupoCuenta.add(pnlRadios, BorderLayout.CENTER);
 }
 
-    
-      // =========================================================
+      
      // OBTENER EL NÚMERO DE LA CUENTA PADRE
-    // =========================================================
+ 
 
     private int obtenerNumeroCuentaPadre() {
 
@@ -617,9 +616,8 @@ private void construirGrupoCuenta() {
         return -1;
     }
 }
-    // =====================================================================
+    
     //  SECCIÓN: BÚSQUEDA
-    // =====================================================================
      private void construirBusqueda() {
         pnlBusqueda = new JPanel(new BorderLayout(10, 0));
         pnlBusqueda.setBackground(COLOR_TARJETA);

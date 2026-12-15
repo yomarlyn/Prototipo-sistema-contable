@@ -1,9 +1,9 @@
-1;Activos;General;1;0;Activo;29/11/2026;07:06 PM;507000.0;7000.0;500000.0;ACTIVO
-11;Activos Circulantes;General;2;1;Activo;29/11/2026;07:06 PM;507000.0;7000.0;500000.0;ACTIVO
+1;Activos;General;1;0;Activo;29/11/2026;07:06 PM;607000.0;38500.0;568500.0;ACTIVO
+11;Activos Circulantes;General;2;1;Activo;29/11/2026;07:06 PM;607000.0;38500.0;568500.0;ACTIVO
 1101;Efectivo en Caja;General;3;11;Activo;29/11/2026;07:06 PM;7000.0;0.0;7000.0;ACTIVO
 11011;Caja Chica;Detalle;4;1101;Activo;29/11/2026;07:06 PM;7000.0;0.0;7000.0;ACTIVO
-1102;Efectivo en Bancos;General;3;11;Activo;29/11/2026;07:06 PM;500000.0;7000.0;493000.0;ACTIVO
-11021;Banco Popular Dominicano;Detalle;4;1102;Activo;29/11/2026;07:06 PM;500000.0;6000.0;494000.0;ACTIVO
+1102;Efectivo en Bancos;General;3;11;Activo;29/11/2026;07:06 PM;600000.0;38500.0;561500.0;ACTIVO
+11021;Banco Popular Dominicano;Detalle;4;1102;Activo;29/11/2026;07:06 PM;600000.0;37500.0;562500.0;ACTIVO
 11022;Banco BHD;Detalle;4;1102;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 11023;Banco Santa Cruz;Detalle;4;1102;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 11025;Cuenta de Nómina;Detalle;4;1102;Activo;29/11/2026;07:06 PM;0.0;1000.0;-1000.0;ACTIVO
@@ -59,10 +59,10 @@
 1406;Amortización Estudio y Eval. de Proyecto;Detalle;3;14;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 1407;Licencia de Software;Detalle;3;14;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 1408;Depósitos y Fianzas;Detalle;3;14;Activo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-2;Pasivos;General;1;0;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-21;Pasivos a Corto Plazo;General;2;2;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+2;Pasivos;General;1;0;Pasivo;29/11/2026;07:06 PM;30000.0;0.0;-30000.0;ACTIVO
+21;Pasivos a Corto Plazo;General;2;2;Pasivo;29/11/2026;07:06 PM;30000.0;0.0;-30000.0;ACTIVO
 2101;Cuentas por Pagar Interfaz;Detalle;3;21;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-2102;Cuentas por Pagar Proveedores;Detalle;3;21;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+2102;Cuentas por Pagar Proveedores;Detalle;3;21;Pasivo;29/11/2026;07:06 PM;30000.0;0.0;-30000.0;ACTIVO
 2103;Provisiones por Pagar;General;3;21;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 210301;Provisión para Salario de Navidad;Detalle;4;2103;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 210302;Provisión para Vacaciones;Detalle;4;2103;Pasivo;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
@@ -98,9 +98,9 @@
 3201;Utilidades Retenidas;Detalle;3;32;Capital;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 3202;Ganancias Y/O Pérdidas;Detalle;4;32;Capital;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 3203;Reserva Legal;Detalle;5;32;Capital;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-4;Ingresos;General;1;0;Ingresos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-41;Ingresos por Servicios;Detalle;2;4;Ingresos;29/11/2026;07:06 PM;0.0;0.0;0.0;INACTIVO
-4101;Ingresos por Servicios-Interfaz;Detalle;3;41;Ingresos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+4;Ingresos;General;1;0;Ingresos;29/11/2026;07:06 PM;0.0;100000.0;100000.0;ACTIVO
+41;Ingresos por Servicios;Detalle;2;4;Ingresos;29/11/2026;07:06 PM;0.0;100000.0;100000.0;INACTIVO
+4101;Ingresos por Servicios-Interfaz;Detalle;3;41;Ingresos;29/11/2026;07:06 PM;0.0;100000.0;100000.0;ACTIVO
 42;Otros Ingresos;General;2;4;Ingresos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 4201;Comisiones por Cobros de Servicios;Detalle;3;42;Ingresos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 43;Ingresos Financieros;General;2;4;Ingresos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
@@ -112,7 +112,7 @@
 5101;Devoluciones y Descuentos de Materiales;General;3;0;;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 51013;Devoluciones sobre Compras de Materiales;Detalle;4;5101;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 51014;Descuentos Sobre Compras de Materiales;Detalle;4;5101;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-52;Gastos Generales y Administrativos;General;2;5;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+52;Gastos Generales y Administrativos;General;2;5;Gastos;29/11/2026;07:06 PM;1500.0;0.0;1500.0;ACTIVO
 5201;Nómina;General;3;52;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 52011;Sueldos;General;4;5201;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 520111;Gastos de Sueldos Empleados y Funcionario;Detalle;5;52011;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
@@ -164,18 +164,18 @@
 5210;Honorarios Profesionales y Consultores;General;3;52;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 52101;Software Soporte Técnico;Detalle;4;5210;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 52102;Honorarios a Profesionales;Detalle;4;5210;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-5211;Gastos Indirectos;General;3;52;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-52111;Materiales y Suministros de Oficina;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+5211;Gastos Indirectos;General;3;52;Gastos;29/11/2026;07:06 PM;1500.0;0.0;1500.0;ACTIVO
+52111;Materiales y Suministros de Oficina;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;500.0;0.0;500.0;ACTIVO
 52112;Gastos de Comunicación;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 52113;Envíos de Documentos;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 52114;Servicios Agua;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 52115;Atenciones a Empleados y Visitantes;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 52116;Servicios de Energía Eléctrica;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 52117;Gastos de Representación;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-52118;Gastos Misceláneos;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-52119;Combustibles y Lubricantes;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+52118;Gastos Misceláneos;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;400.0;0.0;400.0;ACTIVO
+52119;Combustibles y Lubricantes;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;300.0;0.0;300.0;ACTIVO
 52120;Cuentas Incobrables;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
-52121;Materiales de Limpieza;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+52121;Materiales de Limpieza;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;300.0;0.0;300.0;ACTIVO
 52122;Insumos Odontológico;Detalle;4;5211;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 53;Gastos Financieros;General;2;5;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 5301;Cargos Bancarios (0.15% Banco Central);Detalle;3;53;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
@@ -184,3 +184,4 @@
 54;Impuestos Sobre la Utilidades;General;2;5;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 5401;Impuestos Sobre la Renta;Detalle;3;54;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
 5402;Diferencia;Detalle;3;53;Gastos;29/11/2026;07:06 PM;0.0;0.0;0.0;ACTIVO
+5;Gastos;General;1;0;Gastos;14/12/2026;09:06 PM;1500.0;0.0;1500.0;ACTIVO
