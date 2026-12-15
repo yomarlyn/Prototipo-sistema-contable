@@ -2222,6 +2222,7 @@ private JPanel crearPanelBalanzaComprobacion() {
     return contenedor;
 }
 
+
 private JPanel crearPanelResumenGastos() {
 
     JPanel panel = new JPanel(new BorderLayout(15, 15));
@@ -2230,7 +2231,10 @@ private JPanel crearPanelResumenGastos() {
         BorderFactory.createEmptyBorder(20, 25, 20, 25)
     );
 
-    // Encabezado
+    // =========================================
+    // ENCABEZADO
+    // =========================================
+
     JPanel pnlEncabezado = new JPanel();
     pnlEncabezado.setLayout(
         new BoxLayout(pnlEncabezado, BoxLayout.Y_AXIS)
@@ -2251,7 +2255,10 @@ private JPanel crearPanelResumenGastos() {
     pnlEncabezado.add(Box.createVerticalStrut(5));
     pnlEncabezado.add(lblDescripcion);
 
-    // Panel de filtros
+    // =========================================
+    // PANEL DE FILTROS
+    // =========================================
+
     JPanel pnlFiltros = new JPanel(new GridBagLayout());
     pnlFiltros.setBackground(BLANCO);
     pnlFiltros.setBorder(
@@ -2274,11 +2281,8 @@ private JPanel crearPanelResumenGastos() {
     JDateChooser txtFechaFinal = crearSelectorFecha();
 
     JComboBox<String> cmbCuentaGastos = new JComboBox<>();
+
     cmbCuentaGastos.addItem("Todas las cuentas");
-    cmbCuentaGastos.addItem("Gastos administrativos");
-    cmbCuentaGastos.addItem("Gastos de ventas");
-    cmbCuentaGastos.addItem("Gastos financieros");
-    cmbCuentaGastos.addItem("Otros gastos");
 
     Font fuenteFiltros = new Font("Segoe UI", Font.PLAIN, 13);
 
@@ -2312,14 +2316,20 @@ private JPanel crearPanelResumenGastos() {
     pnlFiltros.add(cmbCuentaGastos, gbc);
     gbc.gridwidth = 1;
 
-    // Panel superior
+    // =========================================
+    // PANEL SUPERIOR
+    // =========================================
+
     JPanel pnlSuperior = new JPanel(new BorderLayout(10, 15));
     pnlSuperior.setBackground(FONDO);
+
     pnlSuperior.add(pnlEncabezado, BorderLayout.NORTH);
     pnlSuperior.add(pnlFiltros, BorderLayout.CENTER);
-   
 
-    // Tabla de resultados
+    // =========================================
+    // TABLA DE RESULTADOS
+    // =========================================
+
     String[] columnas = {
         "Número de cuenta",
         "Descripción",
@@ -2337,6 +2347,7 @@ private JPanel crearPanelResumenGastos() {
     };
 
     JTable tabla = new JTable(modelo);
+
     tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
     tabla.setRowHeight(30);
     tabla.setForeground(TEXTO);
@@ -2351,14 +2362,19 @@ private JPanel crearPanelResumenGastos() {
     );
     tabla.getTableHeader().setBackground(MORADO);
     tabla.getTableHeader().setForeground(BLANCO);
-    tabla.getTableHeader().setPreferredSize(new Dimension(0, 38));
+    tabla.getTableHeader().setPreferredSize(
+        new Dimension(0, 38)
+    );
     tabla.getTableHeader().setReorderingAllowed(false);
 
     JScrollPane scrollTabla = new JScrollPane(tabla);
     scrollTabla.setBorder(BorderFactory.createLineBorder(BORDE));
     scrollTabla.getViewport().setBackground(BLANCO);
 
-    // Resumen de gastos
+    // =========================================
+    // RESUMEN DE GASTOS
+    // =========================================
+
     JPanel pnlResumen = new JPanel(new BorderLayout());
     pnlResumen.setBackground(BLANCO);
     pnlResumen.setBorder(
@@ -2379,7 +2395,10 @@ private JPanel crearPanelResumenGastos() {
     pnlResumen.add(lblTotal, BorderLayout.WEST);
     pnlResumen.add(lblMontoTotal, BorderLayout.EAST);
 
-    // Botones
+    // =========================================
+    // BOTONES
+    // =========================================
+
     JPanel pnlBotones = new JPanel(
         new FlowLayout(FlowLayout.RIGHT, 10, 5)
     );
@@ -2392,194 +2411,316 @@ private JPanel crearPanelResumenGastos() {
     estilizarBoton(btnConsultar);
     estilizarBoton(btnLimpiar);
     estilizarBoton(btnImprimir);
-    
+
     // =========================================
-// IMPRESIÓN DE RESUMEN DE GASTOS
-// =========================================
+    // IMPRESIÓN
+    // =========================================
 
-btnImprimir.addActionListener(e -> {
+    btnImprimir.addActionListener(e -> {
 
-    SimpleDateFormat formatoFecha =
-            new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatoFecha =
+                new SimpleDateFormat("dd/MM/yyyy");
 
-    String fechaInicial = txtFechaInicial.getDate() == null
-            ? "No especificada"
-            : formatoFecha.format(txtFechaInicial.getDate());
+        String fechaInicial = txtFechaInicial.getDate() == null
+                ? "No especificada"
+                : formatoFecha.format(txtFechaInicial.getDate());
 
-    String fechaFinal = txtFechaFinal.getDate() == null
-            ? "No especificada"
-            : formatoFecha.format(txtFechaFinal.getDate());
+        String fechaFinal = txtFechaFinal.getDate() == null
+                ? "No especificada"
+                : formatoFecha.format(txtFechaFinal.getDate());
 
-    String cuenta = cmbCuentaGastos.getSelectedItem().toString();
+        String cuenta = cmbCuentaGastos.getSelectedItem() == null
+                ? "Todas las cuentas"
+                : cmbCuentaGastos.getSelectedItem().toString();
 
-    String criterios =
-            "Fecha inicial: " + fechaInicial
-            + " | Fecha final: " + fechaFinal
-            + " | Cuenta: " + cuenta;
+        String criterios =
+                "Fecha inicial: " + fechaInicial
+                + " | Fecha final: " + fechaFinal
+                + " | Cuenta: " + cuenta;
 
-    String resumen =
-            "Total general de gastos: " + lblMontoTotal.getText()
-            + " | Movimientos encontrados: " + tabla.getRowCount();
+        String resumen =
+                "Total general de gastos: " + lblMontoTotal.getText()
+                + " | Cuentas encontradas: " + modelo.getRowCount();
 
-    ImpresionReportes.imprimirTabla(
-            tabla,
-            "RESUMEN DE GASTOS GENERALES",
-            criterios,
-            resumen
-    );
-
-});
+        ImpresionReportes.imprimirTabla(
+                tabla,
+                "RESUMEN DE GASTOS GENERALES",
+                criterios,
+                resumen
+        );
+    });
 
     pnlBotones.add(btnConsultar);
     pnlBotones.add(btnLimpiar);
     pnlBotones.add(btnImprimir);
-    
+
     pnlSuperior.add(pnlBotones, BorderLayout.SOUTH);
 
-    // Panel inferior
+    // =========================================
+    // PANEL INFERIOR
+    // =========================================
+
     JPanel pnlInferior = new JPanel(new BorderLayout(10, 10));
     pnlInferior.setBackground(FONDO);
     pnlInferior.add(pnlResumen, BorderLayout.CENTER);
 
-    // Organización general
+    // =========================================
+    // ORGANIZACIÓN GENERAL
+    // =========================================
+
     panel.add(pnlSuperior, BorderLayout.NORTH);
     panel.add(scrollTabla, BorderLayout.CENTER);
     panel.add(pnlInferior, BorderLayout.SOUTH);
-    
-    // Llenar el combo con las cuentas de gastos reales del catálogo.
-cmbCuentaGastos.removeAllItems();
-cmbCuentaGastos.addItem("Todas las cuentas");
 
-try {
-    ConsultasContables.Resultado base = ConsultasContables.calcular(null, null);
-
-    for (CuentaContable c : base.cuentas) {
-        if (base.grupo(c.getNumeroCuenta()) == 6
-                && !ConsultasContables.esDetalle(c)
-                && c.getCuentaPadre() != 0) {
-
-            cmbCuentaGastos.addItem(
-                    c.getNumeroCuenta() + " - " + c.getDescripcion());
-        }
-    }
-} catch (Exception ex) {
-    // Si falla, el combo queda solo con "Todas las cuentas".
-}
-
-btnConsultar.addActionListener(e -> {
-
-    modelo.setRowCount(0);
+    // =========================================
+    // CARGAR CUENTAS DE GASTOS EN EL COMBO
+    // =========================================
 
     try {
-        Date ini = txtFechaInicial.getDate();
-        Date fin = txtFechaFinal.getDate();
 
-        if (ini != null && fin != null
-                && ConsultasContables.soloFecha(ini)
-                        .after(ConsultasContables.soloFecha(fin))) {
+        ConsultasContables.Resultado base =
+                ConsultasContables.calcular(null, null);
 
-            JOptionPane.showMessageDialog(panel,
-                    "La fecha inicial no puede ser mayor que la fecha final.",
-                    "Rango de fechas inválido", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+        for (CuentaContable c : base.cuentas) {
 
-        ConsultasContables.Resultado r =
-                ConsultasContables.calcular(ini, fin);
+            if (base.grupo(c.getNumeroCuenta()) == 6
+                    && !ConsultasContables.esDetalle(c)
+                    && c.getCuentaPadre() != 0) {
 
-        // 0 = todas las cuentas de gastos.
-        int filtro = 0;
-
-        if (cmbCuentaGastos.getSelectedIndex() > 0) {
-            filtro = Integer.parseInt(
-                    cmbCuentaGastos.getSelectedItem().toString()
-                            .split(" - ")[0].trim());
-        }
-
-        double total = 0;
-
-        for (CuentaContable c : r.cuentas) {
-
-            int numero = c.getNumeroCuenta();
-            ConsultasContables.Saldo s = r.saldos.get(numero);
-
-            if (s == null
-                    || r.grupo(numero) != 6
-                    || !ConsultasContables.esDetalle(c)
-                    || (filtro != 0 && !r.esDescendiente(numero, filtro))) {
-                continue;
+                cmbCuentaGastos.addItem(
+                        c.getNumeroCuenta()
+                        + " - "
+                        + c.getDescripcion()
+                );
             }
-
-            double totalCuenta = s.debito - s.credito;
-
-            modelo.addRow(new Object[]{
-                numero,
-                c.getDescripcion(),
-                s.movimientos,
-                ConsultasContables.dinero(s.debito),
-                ConsultasContables.dinero(s.credito),
-                ConsultasContables.dinero(totalCuenta)
-            });
-
-            total += totalCuenta;
         }
-
-        lblMontoTotal.setText("RD$ " + ConsultasContables.dinero(total));
 
     } catch (Exception ex) {
-        JOptionPane.showMessageDialog(panel,
-                "No se pudo consultar el resumen de gastos:\n"
+
+        JOptionPane.showMessageDialog(
+                panel,
+                "No se pudieron cargar las cuentas de gastos:\n"
                 + ex.getMessage(),
-                "Error de consulta", JOptionPane.ERROR_MESSAGE);
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
     }
-});
 
-btnConsultar.addMouseListener(new java.awt.event.MouseAdapter() {
-    @Override
-    public void mousePressed(java.awt.event.MouseEvent e) {
-    }
-});
+    // =========================================
+    // CONTROL PARA EVITAR CONSULTAS REPETIDAS
+    // AL LIMPIAR LOS FILTROS
+    // =========================================
 
-btnLimpiar.addActionListener(e -> {
-    txtFechaInicial.setDate(null);
-    txtFechaFinal.setDate(null);
-    cmbCuentaGastos.setSelectedIndex(0);
-    btnConsultar.doClick();
-});
+    final boolean[] limpiando = {false};
 
-txtFechaInicial.addPropertyChangeListener("date", e -> btnConsultar.doClick());
-txtFechaFinal.addPropertyChangeListener("date", e -> btnConsultar.doClick());
-cmbCuentaGastos.addActionListener(e -> btnConsultar.doClick());
+    // =========================================
+    // LÓGICA DE CONSULTA
+    // =========================================
 
-panel.addComponentListener(new java.awt.event.ComponentAdapter() {
-    @Override
-    public void componentShown(java.awt.event.ComponentEvent e) {
-        btnConsultar.doClick();
-    }
-});
+    java.util.function.Consumer<Boolean> ejecutarConsulta = mostrarMensaje -> {
 
-btnConsultar.doClick();
+        modelo.setRowCount(0);
+        lblMontoTotal.setText("RD$ 0.00");
+
+        try {
+
+            Date ini = txtFechaInicial.getDate();
+            Date fin = txtFechaFinal.getDate();
+
+            // Validar rango de fechas
+            if (ini != null && fin != null
+                    && ConsultasContables.soloFecha(ini)
+                            .after(ConsultasContables.soloFecha(fin))) {
+
+                if (mostrarMensaje) {
+                    JOptionPane.showMessageDialog(
+                            panel,
+                            "La fecha inicial no puede ser mayor que la fecha final.",
+                            "Rango de fechas inválido",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                }
+
+                return;
+            }
+
+            ConsultasContables.Resultado r =
+                    ConsultasContables.calcular(ini, fin);
+
+            // Obtener cuenta seleccionada
+            int filtro = 0;
+
+            if (cmbCuentaGastos.getSelectedIndex() > 0) {
+
+                filtro = Integer.parseInt(
+                        cmbCuentaGastos.getSelectedItem()
+                                .toString()
+                                .split(" - ")[0]
+                                .trim()
+                );
+            }
+
+            double totalGeneral = 0;
+
+            // Recorrer cuentas del catálogo
+            for (CuentaContable c : r.cuentas) {
+
+                int numero = c.getNumeroCuenta();
+
+                ConsultasContables.Saldo s =
+                        r.saldos.get(numero);
+
+                // Solo cuentas de detalle del grupo Gastos
+                if (s == null
+                        || r.grupo(numero) != 6
+                        || !ConsultasContables.esDetalle(c)) {
+                    continue;
+                }
+
+                // Aplicar filtro de cuenta general seleccionada
+                if (filtro != 0
+                        && !r.esDescendiente(numero, filtro)) {
+                    continue;
+                }
+
+                // Calcular gasto neto de la cuenta
+                double totalCuenta = s.debito - s.credito;
+
+                // No mostrar cuentas sin gasto neto
+                if (Math.abs(totalCuenta) < 0.01) {
+                    continue;
+                }
+
+                modelo.addRow(new Object[]{
+                    numero,
+                    c.getDescripcion(),
+                    s.movimientos,
+                    ConsultasContables.dinero(s.debito),
+                    ConsultasContables.dinero(s.credito),
+                    ConsultasContables.dinero(totalCuenta)
+                });
+
+                totalGeneral += totalCuenta;
+            }
+
+            // Actualizar total general
+            lblMontoTotal.setText(
+                    "RD$ " + ConsultasContables.dinero(totalGeneral)
+            );
+
+            // Avisar si no se encontraron cuentas
+            if (mostrarMensaje && modelo.getRowCount() == 0) {
+
+                JOptionPane.showMessageDialog(
+                        panel,
+                        "No se encontraron gastos para los criterios seleccionados.",
+                        "Sin resultados",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+
+        } catch (Exception ex) {
+
+            if (mostrarMensaje) {
+                JOptionPane.showMessageDialog(
+                        panel,
+                        "No se pudo consultar el resumen de gastos:\n"
+                        + ex.getMessage(),
+                        "Error de consulta",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+
+            ex.printStackTrace();
+        }
+    };
+
+    // =========================================
+    // EVENTOS
+    // =========================================
+
+    // Consulta manual
+    btnConsultar.addActionListener(e ->
+            ejecutarConsulta.accept(true)
+    );
+
+    // Limpiar filtros
+    btnLimpiar.addActionListener(e -> {
+
+        limpiando[0] = true;
+
+        txtFechaInicial.setDate(null);
+        txtFechaFinal.setDate(null);
+        cmbCuentaGastos.setSelectedIndex(0);
+
+        limpiando[0] = false;
+
+        ejecutarConsulta.accept(false);
+    });
+
+    // Cambios de fechas sin mensajes
+    txtFechaInicial.addPropertyChangeListener("date", e -> {
+
+        if (!limpiando[0]) {
+            ejecutarConsulta.accept(false);
+        }
+    });
+
+    txtFechaFinal.addPropertyChangeListener("date", e -> {
+
+        if (!limpiando[0]) {
+            ejecutarConsulta.accept(false);
+        }
+    });
+
+    // Cambio de cuenta sin mensajes
+    cmbCuentaGastos.addActionListener(e -> {
+
+        if (!limpiando[0]) {
+            ejecutarConsulta.accept(false);
+        }
+    });
+
+    // Al entrar al módulo, consultar sin mensajes
+    panel.addComponentListener(
+        new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentShown(
+                    java.awt.event.ComponentEvent e) {
+
+                ejecutarConsulta.accept(false);
+            }
+        }
+    );
+
+    // Consulta inicial sin mensajes
+    ejecutarConsulta.accept(false);
+
+    // =========================================
+    // SCROLL GENERAL
+    // =========================================
 
     JScrollPane scrollGeneral = new JScrollPane(panel);
 
-scrollGeneral.setVerticalScrollBarPolicy(
-    JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
-);
+    scrollGeneral.setVerticalScrollBarPolicy(
+        JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+    );
 
-scrollGeneral.setHorizontalScrollBarPolicy(
-    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
-);
+    scrollGeneral.setHorizontalScrollBarPolicy(
+        JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+    );
 
-scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
-scrollGeneral.setBorder(null);
-scrollGeneral.getViewport().setBackground(FONDO);
+    scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
+    scrollGeneral.setBorder(null);
+    scrollGeneral.getViewport().setBackground(FONDO);
 
-JPanel contenedor = new JPanel(new BorderLayout());
-contenedor.setBackground(FONDO);
-contenedor.add(scrollGeneral, BorderLayout.CENTER);
+    JPanel contenedor = new JPanel(new BorderLayout());
+    contenedor.setBackground(FONDO);
+    contenedor.add(scrollGeneral, BorderLayout.CENTER);
 
-return contenedor;
+    return contenedor;
 }
+
 
 private JPanel crearPanelEstadoGanancias() {
 
@@ -2589,7 +2730,10 @@ private JPanel crearPanelEstadoGanancias() {
         BorderFactory.createEmptyBorder(20, 25, 20, 25)
     );
 
-    // Encabezado
+    // =========================================
+    // ENCABEZADO
+    // =========================================
+
     JPanel pnlEncabezado = new JPanel();
     pnlEncabezado.setLayout(
         new BoxLayout(pnlEncabezado, BoxLayout.Y_AXIS)
@@ -2610,7 +2754,10 @@ private JPanel crearPanelEstadoGanancias() {
     pnlEncabezado.add(Box.createVerticalStrut(5));
     pnlEncabezado.add(lblDescripcion);
 
-    // Filtros
+    // =========================================
+    // FILTROS
+    // =========================================
+
     JPanel pnlFiltros = new JPanel(new GridBagLayout());
     pnlFiltros.setBackground(BLANCO);
     pnlFiltros.setBorder(
@@ -2651,14 +2798,20 @@ private JPanel crearPanelEstadoGanancias() {
     gbc.gridx = 3;
     pnlFiltros.add(txtFechaFinal, gbc);
 
-    // Panel superior
+    // =========================================
+    // PANEL SUPERIOR
+    // =========================================
+
     JPanel pnlSuperior = new JPanel(new BorderLayout(10, 15));
     pnlSuperior.setBackground(FONDO);
+
     pnlSuperior.add(pnlEncabezado, BorderLayout.NORTH);
     pnlSuperior.add(pnlFiltros, BorderLayout.CENTER);
-    
 
-    // Tabla de resultados
+    // =========================================
+    // TABLA DE RESULTADOS
+    // =========================================
+
     String[] columnas = {
         "Tipo",
         "Número de cuenta",
@@ -2674,6 +2827,7 @@ private JPanel crearPanelEstadoGanancias() {
     };
 
     JTable tabla = new JTable(modelo);
+
     tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
     tabla.setRowHeight(30);
     tabla.setForeground(TEXTO);
@@ -2688,15 +2842,22 @@ private JPanel crearPanelEstadoGanancias() {
     );
     tabla.getTableHeader().setBackground(MORADO);
     tabla.getTableHeader().setForeground(BLANCO);
-    tabla.getTableHeader().setPreferredSize(new Dimension(0, 38));
+    tabla.getTableHeader().setPreferredSize(
+        new Dimension(0, 38)
+    );
     tabla.getTableHeader().setReorderingAllowed(false);
 
     JScrollPane scrollTabla = new JScrollPane(tabla);
     scrollTabla.setBorder(BorderFactory.createLineBorder(BORDE));
     scrollTabla.getViewport().setBackground(BLANCO);
 
-    // Panel de resultados financieros
-    JPanel pnlResultados = new JPanel(new GridLayout(2, 2, 12, 10));
+    // =========================================
+    // RESULTADOS FINANCIEROS
+    // =========================================
+
+    JPanel pnlResultados = new JPanel(
+        new GridLayout(2, 2, 12, 10)
+    );
     pnlResultados.setBackground(FONDO);
     pnlResultados.setBorder(
         BorderFactory.createEmptyBorder(5, 0, 5, 0)
@@ -2723,7 +2884,10 @@ private JPanel crearPanelEstadoGanancias() {
     pnlResultados.add(lblGastos);
     pnlResultados.add(lblResultado);
 
-    // Botones
+    // =========================================
+    // BOTONES
+    // =========================================
+
     JPanel pnlBotones = new JPanel(
         new FlowLayout(FlowLayout.RIGHT, 10, 5)
     );
@@ -2736,168 +2900,304 @@ private JPanel crearPanelEstadoGanancias() {
     estilizarBoton(btnConsultar);
     estilizarBoton(btnLimpiar);
     estilizarBoton(btnImprimir);
-    
+
     // =========================================
-// IMPRESIÓN DE ESTADO DE GANANCIAS Y PÉRDIDAS
-// =========================================
+    // IMPRESIÓN
+    // =========================================
 
-btnImprimir.addActionListener(e -> {
+    btnImprimir.addActionListener(e -> {
 
-    SimpleDateFormat formatoFecha =
-            new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatoFecha =
+                new SimpleDateFormat("dd/MM/yyyy");
 
-    String fechaInicial = txtFechaInicial.getDate() == null
-            ? "No especificada"
-            : formatoFecha.format(txtFechaInicial.getDate());
+        String fechaInicial = txtFechaInicial.getDate() == null
+                ? "No especificada"
+                : formatoFecha.format(txtFechaInicial.getDate());
 
-    String fechaFinal = txtFechaFinal.getDate() == null
-            ? "No especificada"
-            : formatoFecha.format(txtFechaFinal.getDate());
+        String fechaFinal = txtFechaFinal.getDate() == null
+                ? "No especificada"
+                : formatoFecha.format(txtFechaFinal.getDate());
 
-    String criterios =
-            "Fecha inicial: " + fechaInicial
-            + " | Fecha final: " + fechaFinal;
+        String criterios =
+                "Fecha inicial: " + fechaInicial
+                + " | Fecha final: " + fechaFinal;
 
-    String resumen =
-            "Ingresos: " + obtenerTextoEtiqueta(lblIngresos)
-            + " | Costos: " + obtenerTextoEtiqueta(lblCostos)
-            + " | Gastos: " + obtenerTextoEtiqueta(lblGastos)
-            + " | Resultado del período: "
-            + obtenerTextoEtiqueta(lblResultado);
+        String resumen =
+                "Ingresos: " + obtenerTextoEtiqueta(lblIngresos)
+                + " | Costos: " + obtenerTextoEtiqueta(lblCostos)
+                + " | Gastos: " + obtenerTextoEtiqueta(lblGastos)
+                + " | Resultado del período: "
+                + obtenerTextoEtiqueta(lblResultado);
 
-    ImpresionReportes.imprimirTabla(
-            tabla,
-            "ESTADO DE GANANCIAS Y PÉRDIDAS",
-            criterios,
-            resumen
-    );
-
-});
+        ImpresionReportes.imprimirTabla(
+                tabla,
+                "ESTADO DE GANANCIAS Y PÉRDIDAS",
+                criterios,
+                resumen
+        );
+    });
 
     pnlBotones.add(btnConsultar);
     pnlBotones.add(btnLimpiar);
     pnlBotones.add(btnImprimir);
-    
+
     pnlSuperior.add(pnlBotones, BorderLayout.SOUTH);
 
-    // Panel inferior
+    // =========================================
+    // PANEL INFERIOR
+    // =========================================
+
     JPanel pnlInferior = new JPanel(new BorderLayout(10, 10));
     pnlInferior.setBackground(FONDO);
     pnlInferior.add(pnlResultados, BorderLayout.CENTER);
 
-    // Organización general
+    // =========================================
+    // ORGANIZACIÓN GENERAL
+    // =========================================
+
     panel.add(pnlSuperior, BorderLayout.NORTH);
     panel.add(scrollTabla, BorderLayout.CENTER);
     panel.add(pnlInferior, BorderLayout.SOUTH);
 
-    btnConsultar.addActionListener(e -> {
+    // =========================================
+    // CONTROL PARA LIMPIAR FILTROS
+    // =========================================
 
-    modelo.setRowCount(0);
+    final boolean[] limpiando = {false};
 
-    try {
-        Date ini = txtFechaInicial.getDate();
-        Date fin = txtFechaFinal.getDate();
+    // =========================================
+    // LÓGICA DE CONSULTA
+    // =========================================
 
-        if (ini != null && fin != null
-                && ConsultasContables.soloFecha(ini)
-                        .after(ConsultasContables.soloFecha(fin))) {
+    java.util.function.Consumer<Boolean> ejecutarConsulta = mostrarMensaje -> {
 
-            JOptionPane.showMessageDialog(panel,
-                    "La fecha inicial no puede ser mayor que la fecha final.",
-                    "Rango de fechas inválido", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+        modelo.setRowCount(0);
 
-        ConsultasContables.Resultado r =
-                ConsultasContables.calcular(ini, fin);
+        // Restablecer indicadores
+        actualizarEtiquetaResultado(
+                lblIngresos, "Total de ingresos", 0
+        );
 
-        double totIngresos = 0, totCostos = 0, totGastos = 0;
+        actualizarEtiquetaResultado(
+                lblCostos, "Total de costos", 0
+        );
 
-        // Orden del estado: ingresos (4), costos (5) y gastos (6).
-        for (int grupo = 4; grupo <= 6; grupo++) {
+        actualizarEtiquetaResultado(
+                lblGastos, "Total de gastos", 0
+        );
 
-            for (CuentaContable c : r.cuentas) {
+        actualizarEtiquetaResultado(
+                lblResultado, "Resultado del período", 0
+        );
 
-                int numero = c.getNumeroCuenta();
-                ConsultasContables.Saldo s = r.saldos.get(numero);
+        try {
 
-                if (s == null
-                        || r.grupo(numero) != grupo
-                        || !ConsultasContables.esDetalle(c)) {
-                    continue;
+            Date ini = txtFechaInicial.getDate();
+            Date fin = txtFechaFinal.getDate();
+
+            // Validar fechas
+            if (ini != null && fin != null
+                    && ConsultasContables.soloFecha(ini)
+                            .after(ConsultasContables.soloFecha(fin))) {
+
+                if (mostrarMensaje) {
+                    JOptionPane.showMessageDialog(
+                            panel,
+                            "La fecha inicial no puede ser mayor que la fecha final.",
+                            "Rango de fechas inválido",
+                            JOptionPane.WARNING_MESSAGE
+                    );
                 }
 
-                double importe = ConsultasContables.balance(grupo, s);
+                return;
+            }
 
-                modelo.addRow(new Object[]{
-                    ConsultasContables.nombreGrupo(grupo),
-                    numero,
-                    c.getDescripcion(),
-                    ConsultasContables.dinero(importe)
-                });
+            ConsultasContables.Resultado r =
+                    ConsultasContables.calcular(ini, fin);
 
-                if (grupo == 4) totIngresos += importe;
-                if (grupo == 5) totCostos += importe;
-                if (grupo == 6) totGastos += importe;
+            double totIngresos = 0;
+            double totCostos = 0;
+            double totGastos = 0;
+
+            // Recorrer los grupos:
+            // 4 = Ingresos
+            // 5 = Costos
+            // 6 = Gastos
+
+            for (int grupo = 4; grupo <= 6; grupo++) {
+
+                for (CuentaContable c : r.cuentas) {
+
+                    int numero = c.getNumeroCuenta();
+
+                    ConsultasContables.Saldo s =
+                            r.saldos.get(numero);
+
+                    // Solo cuentas de detalle con movimientos
+                    if (s == null
+                            || r.grupo(numero) != grupo
+                            || !ConsultasContables.esDetalle(c)) {
+                        continue;
+                    }
+
+                    // Calcular el importe según su naturaleza contable
+                    double importe =
+                            ConsultasContables.balance(grupo, s);
+
+                    // Agregar cuenta a la tabla
+                    modelo.addRow(new Object[]{
+                        ConsultasContables.nombreGrupo(grupo),
+                        numero,
+                        c.getDescripcion(),
+                        ConsultasContables.dinero(importe)
+                    });
+
+                    // Acumular totales
+                    if (grupo == 4) {
+                        totIngresos += importe;
+                    } else if (grupo == 5) {
+                        totCostos += importe;
+                    } else if (grupo == 6) {
+                        totGastos += importe;
+                    }
+                }
+            }
+
+            // =========================================
+            // CALCULAR RESULTADO DEL PERÍODO
+            // =========================================
+
+            double resultado =
+                    totIngresos - totCostos - totGastos;
+
+            // Actualizar indicadores
+            actualizarEtiquetaResultado(
+                    lblIngresos,
+                    "Total de ingresos",
+                    totIngresos
+            );
+
+            actualizarEtiquetaResultado(
+                    lblCostos,
+                    "Total de costos",
+                    totCostos
+            );
+
+            actualizarEtiquetaResultado(
+                    lblGastos,
+                    "Total de gastos",
+                    totGastos
+            );
+
+            actualizarEtiquetaResultado(
+                    lblResultado,
+                    resultado >= 0
+                            ? "Resultado del período (ganancia)"
+                            : "Resultado del período (pérdida)",
+                    resultado
+            );
+
+            // Avisar si no hay movimientos
+            if (mostrarMensaje && modelo.getRowCount() == 0) {
+
+                JOptionPane.showMessageDialog(
+                        panel,
+                        "No se encontraron ingresos, costos ni gastos "
+                        + "procesados para el período seleccionado.",
+                        "Sin resultados",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+
+        } catch (Exception ex) {
+
+            JOptionPane.showMessageDialog(
+                    panel,
+                    "No se pudo consultar el estado de ganancias y pérdidas:\n"
+                    + ex.getMessage(),
+                    "Error de consulta",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+            ex.printStackTrace();
+        }
+    };
+
+    // =========================================
+    // EVENTOS
+    // =========================================
+
+    // Consulta manual
+    btnConsultar.addActionListener(e ->
+            ejecutarConsulta.accept(true)
+    );
+
+    // Limpiar filtros
+    btnLimpiar.addActionListener(e -> {
+
+        limpiando[0] = true;
+
+        txtFechaInicial.setDate(null);
+        txtFechaFinal.setDate(null);
+
+        limpiando[0] = false;
+
+        ejecutarConsulta.accept(false);
+    });
+
+    // Cambios de fechas sin mostrar mensajes
+    txtFechaInicial.addPropertyChangeListener("date", e -> {
+
+        if (!limpiando[0]) {
+            ejecutarConsulta.accept(false);
+        }
+    });
+
+    txtFechaFinal.addPropertyChangeListener("date", e -> {
+
+        if (!limpiando[0]) {
+            ejecutarConsulta.accept(false);
+        }
+    });
+
+    // Al entrar al módulo, consultar sin mostrar mensajes
+    panel.addComponentListener(
+        new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentShown(
+                    java.awt.event.ComponentEvent e) {
+
+                ejecutarConsulta.accept(false);
             }
         }
+    );
 
-        double resultado = totIngresos - totCostos - totGastos;
+    // Consulta inicial sin mensajes
+    ejecutarConsulta.accept(false);
 
-        actualizarEtiquetaResultado(lblIngresos, "Total de ingresos", totIngresos);
-        actualizarEtiquetaResultado(lblCostos, "Total de costos", totCostos);
-        actualizarEtiquetaResultado(lblGastos, "Total de gastos", totGastos);
-        actualizarEtiquetaResultado(lblResultado,
-                resultado >= 0
-                        ? "Resultado del período (ganancia)"
-                        : "Resultado del período (pérdida)",
-                resultado);
+    // =========================================
+    // SCROLL GENERAL
+    // =========================================
 
-    } catch (Exception ex) {
-        JOptionPane.showMessageDialog(panel,
-                "No se pudo consultar el estado de ganancias y pérdidas:\n"
-                + ex.getMessage(),
-                "Error de consulta", JOptionPane.ERROR_MESSAGE);
-    }
-});
+    JScrollPane scrollGeneral = new JScrollPane(panel);
 
-btnLimpiar.addActionListener(e -> {
-    txtFechaInicial.setDate(null);
-    txtFechaFinal.setDate(null);
-    btnConsultar.doClick();
-});
+    scrollGeneral.setVerticalScrollBarPolicy(
+        JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+    );
 
-txtFechaInicial.addPropertyChangeListener("date", e -> btnConsultar.doClick());
-txtFechaFinal.addPropertyChangeListener("date", e -> btnConsultar.doClick());
+    scrollGeneral.setHorizontalScrollBarPolicy(
+        JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+    );
 
-panel.addComponentListener(new java.awt.event.ComponentAdapter() {
-    @Override
-    public void componentShown(java.awt.event.ComponentEvent e) {
-        btnConsultar.doClick();
-    }
-});
+    scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
+    scrollGeneral.setBorder(null);
+    scrollGeneral.getViewport().setBackground(FONDO);
 
-btnConsultar.doClick();
-    
-   JScrollPane scrollGeneral = new JScrollPane(panel);
+    JPanel contenedor = new JPanel(new BorderLayout());
+    contenedor.setBackground(FONDO);
+    contenedor.add(scrollGeneral, BorderLayout.CENTER);
 
-scrollGeneral.setVerticalScrollBarPolicy(
-    JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
-);
-
-scrollGeneral.setHorizontalScrollBarPolicy(
-    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
-);
-
-scrollGeneral.getVerticalScrollBar().setUnitIncrement(16);
-scrollGeneral.setBorder(null);
-scrollGeneral.getViewport().setBackground(FONDO);
-
-JPanel contenedor = new JPanel(new BorderLayout());
-contenedor.setBackground(FONDO);
-contenedor.add(scrollGeneral, BorderLayout.CENTER);
-
-return contenedor;
+    return contenedor;
 }
 
 private JLabel crearEtiquetaResultado(String titulo, String monto) {
